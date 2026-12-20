@@ -72,14 +72,21 @@ def list_workspaces(auth: AuthContext = Depends(get_current_auth)) -> dict:
 @router.post("/select", dependencies=[Depends(require_csrf)])
 def select_workspace(payload: WorkspaceSelect, auth: AuthContext = Depends(get_current_auth)) -> dict:
     workspaces = list_workspaces(auth)["items"]
-    match = None
-    for item in workspaces:
-        if payload.type == "platform" and item["type"] == "platform":
-            match = item
-        elif payload.type == "organization" and item["id"] == str(payload.organization_id):
-            match = item
-        elif payload.type == "event" and item["id"] == str(payload.event_id):
-            match = item
+    match = next(
+        (
+            item
+            for item in workspaces
+            if (
+                (payload.type == "platform" and item["type"] == "platform")
+                or (
+                    payload.type == "organization"
+                    and item["id"] == str(payload.organization_id)
+                )
+                or (payload.type == "event" and item["id"] == str(payload.event_id))
+            )
+        ),
+        None,
+    )
     if match is None and payload.type == "event" and payload.event_id:
         event = auth.db.get(Event, payload.event_id)
         if event and can_access_event(auth.db, auth.user_id, event):
@@ -89,16 +96,20 @@ def select_workspace(payload: WorkspaceSelect, auth: AuthContext = Depends(get_c
                 "name": event.title,
                 "href": f"/events/{event.id}",
             }
-    if match is None and payload.type == "organization" and payload.organization_id:
-        if is_platform_user(auth.db, auth.user_id):
-            organization = auth.db.get(Organization, payload.organization_id)
-            if organization:
-                match = {
-                    "type": "organization",
-                    "id": str(organization.id),
-                    "name": organization.name,
-                    "href": f"/planner/{organization.id}",
-                }
+    if (
+        match is None
+        and payload.type == "organization"
+        and payload.organization_id
+        and is_platform_user(auth.db, auth.user_id)
+    ):
+        organization = auth.db.get(Organization, payload.organization_id)
+        if organization:
+            match = {
+                "type": "organization",
+                "id": str(organization.id),
+                "name": organization.name,
+                "href": f"/planner/{organization.id}",
+            }
     if match is None:
         raise ForbiddenError("Workspace is not available")
     auth.session["workspace"] = match

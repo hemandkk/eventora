@@ -8,8 +8,11 @@ from app.core.deps import AuthContext, get_client_ip, platform_permission, requi
 from app.core.exceptions import NotFoundError
 from app.models import Event, Organization, User
 from app.modules.organizations import service as org_service
-from app.modules.organizations.schemas import OrganizationCreate, OrganizationPublic, OrganizationUpdate
-from app.modules.rbac.service import require_platform_permission
+from app.modules.organizations.schemas import (
+    OrganizationCreate,
+    OrganizationPublic,
+    OrganizationUpdate,
+)
 
 router = APIRouter(prefix="/platform", tags=["platform"])
 

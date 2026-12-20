@@ -122,7 +122,6 @@ def add_event_member(db: Session, event: Event, email: str, role_code: str, acto
     user = db.scalar(select(User).where(User.email == email.lower()))
     if user is None:
         raise NotFoundError("User must already have an Eventora account or be invited first")
-    org_member_exists = True
     from app.models import OrganizationMember
 
     membership = db.scalar(

@@ -13,12 +13,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app.core.config import get_settings
-from app.core.database import engine
+from app.core.database import SessionLocal, engine
 from app.core.redis import get_redis
 from app.main import app
 from app.models.base import Base
 from app.seed import run_seed
-from app.core.database import SessionLocal
 
 get_settings.cache_clear()
 

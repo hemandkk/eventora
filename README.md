@@ -4,13 +4,39 @@ Multi-tenant SaaS event management and operations platform.
 
 Eventora lets a central company manage multiple event planning organizations. Each planner can create and operate multiple events covering registration, attendees, payments, tickets, access control, and post-event reporting.
 
-This repository currently contains the approved architecture and product documentation. Application code starts in Phase 1 after the Phase 1 task breakdown is accepted.
+Phase 1 is implemented: authentication, organizations, RBAC, workspaces, Super Admin planner management, and planner dashboards.
 
 ## Status
 
 - Architecture: approved
-- Current phase: Phase 0 documentation complete
-- Next: accept [documentation/PHASE_1.md](documentation/PHASE_1.md), then implement Phase 1 foundation
+- Current phase: Phase 1 foundation implemented
+- Next: Phase 2 event creation and microsites, after Phase 1 review
+
+## Local development
+
+Requirements: Docker, Node.js 20.9+, Python 3.12, and `uv`.
+
+```bash
+cp .env.example .env
+docker compose up postgres redis -d
+cd backend && uv sync --group dev && uv run alembic upgrade head && uv run uvicorn app.main:app --reload
+cd frontend && npm install && npm run dev
+```
+
+The development Super Admin is `admin@eventora.com` / `ChangeMeNow!23`, taken from `SEED_SUPERADMIN_EMAIL` and `SEED_SUPERADMIN_PASSWORD`.
+
+- Frontend: http://localhost:3000
+- API: http://localhost:8000
+- OpenAPI: http://localhost:8000/docs
+
+Run backend tests:
+
+```bash
+cd backend
+TEST_DATABASE_URL=postgresql+psycopg://eventora:eventora@localhost:5433/eventora_test uv run pytest
+```
+
+The test database must exist. `docker-compose.yml` starts the application stack. Object storage is deferred until a reachable MinIO image is available; Phase 1 does not upload files.
 
 ## Documentation
 

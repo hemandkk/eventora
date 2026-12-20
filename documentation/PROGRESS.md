@@ -4,9 +4,9 @@ Last updated: 2026-12-20
 
 ## Current status
 
-- Phase: 0 — Architecture and documentation complete
-- Application code: not started
-- Next action: accept [PHASE_1.md](PHASE_1.md), then implement Phase 1
+- Phase: 1 — Foundation implemented
+- Application code: Phase 1 complete
+- Next action: review Phase 1, then start Phase 2
 
 ## Phase 0 — Architecture and documentation
 
@@ -25,21 +25,21 @@ Last updated: 2026-12-20
 - [x] Identify risks, missing requirements, and conflicts
 - [x] Persist documentation pack
 - [x] Produce Phase 1 task breakdown
-- [ ] Phase 1 task breakdown accepted
+- [x] Phase 1 task breakdown accepted
 
 ## Phase 1 — Foundation
 
-- [ ] Monorepo, Docker, PostgreSQL, Redis, Alembic
-- [ ] Authentication and sessions
-- [ ] Users, invitations, email verification, password reset
-- [ ] Organizations and membership
-- [ ] Hierarchical RBAC
-- [ ] Workspace selector and post-login routing
-- [ ] Audit logs
-- [ ] Super Admin planner management
-- [ ] Planner dashboard with real membership data
-- [ ] Event membership foundation
-- [ ] Tenant isolation tests: TC-001, TC-002, TC-003
+- [x] Monorepo, Docker, PostgreSQL, Redis, Alembic
+- [x] Authentication and sessions
+- [x] Users, invitations, email verification, password reset
+- [x] Organizations and membership
+- [x] Hierarchical RBAC
+- [x] Workspace selector and post-login routing
+- [x] Audit logs
+- [x] Super Admin planner management
+- [x] Planner dashboard with real membership data
+- [x] Event membership foundation
+- [x] Tenant isolation tests: TC-001, TC-002, TC-003
 
 ## Phase 2 — Event management
 

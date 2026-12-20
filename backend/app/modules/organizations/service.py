@@ -305,6 +305,8 @@ def accept_invitation(
         )
         if existing is None:
             event = db.get(Event, invitation.event_id)
+            if event is None:
+                raise NotFoundError("Event not found")
             db.add(
                 EventMember(
                     organization_id=invitation.organization_id,

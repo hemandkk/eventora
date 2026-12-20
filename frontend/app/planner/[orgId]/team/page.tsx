@@ -55,6 +55,8 @@ export default function PlannerTeamPage() {
         <Button type="submit">Send invitation</Button>
       </form>
       {inviteLink ? <p className="text-sm">Development invitation: {inviteLink}</p> : null}
+      {members.isLoading ? <p>Loading team...</p> : null}
+      {members.error ? <p className="text-destructive">Unable to load team members.</p> : null}
       {members.data?.length ? (
         <ul className="space-y-2">
           {members.data.map((member) => (
@@ -63,9 +65,10 @@ export default function PlannerTeamPage() {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : null}
+      {members.data && members.data.length === 0 ? (
         <p className="text-muted-foreground">No team members yet.</p>
-      )}
+      ) : null}
     </div>
   );
 }

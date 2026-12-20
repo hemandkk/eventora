@@ -35,7 +35,7 @@ V2 is Phases 6–7. V3 is Phase 8.
 
 ## Phase 0 — Architecture and documentation
 
-Status: documentation persisted; Phase 1 task breakdown written.
+Status: complete.
 
 Deliverables:
 
@@ -50,6 +50,8 @@ Deliverables:
 Exit: Phase 1 task breakdown accepted. No application code in Phase 0.
 
 ## Phase 1 — Foundation
+
+Status: implemented.
 
 Scope:
 
@@ -179,6 +181,6 @@ Exit: Eventora can support commercial SaaS operations and enterprise customers.
 
 ## Phase gating
 
-- Phase 1 starts only after [PHASE_1.md](PHASE_1.md) is accepted
+- Phase 1 is implemented and awaiting review
 - Later phases start only after the previous phase exit criteria pass
 - Architecture changes are documented before implementation

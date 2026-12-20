@@ -1,10 +1,10 @@
 # Eventora Database Design
 
-Status: Approved initial design  
-Version: 1.0  
+Status: Phase 1 schema implemented  
+Version: 1.1  
 Date: 2026-12-20
 
-PostgreSQL, SQLAlchemy 2.x, Alembic. This is the initial logical schema. Migrations in later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
+PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
 
 ## 1. Design principles
 
@@ -483,12 +483,16 @@ Biometric tables are private, consent-gated, and deleted according to retention 
 
 ## 15. Phase 1 tables
 
-Phase 1 migrations create:
+Migration `992cdcffd41c_phase1_foundation` creates:
 
 - `users`, `user_sessions`, `login_history`, `mfa_factors`, `email_tokens`, `invitations`
 - `organizations`, `organization_members`
 - `events`, `event_members`
 - `roles`, `permissions`, `role_permissions`, `user_role_assignments`
 - `audit_logs`
+
+Row-level security is enabled and forced on `organizations`, `events`, `event_members`, `invitations`, and `audit_logs`. `organization_members` is intentionally left without RLS because policies that query it would recurse. Application authorization still checks membership.
+
+Authenticated requests set `app.user_id` and `app.is_platform`. Unauthenticated flows and seeding set `app.bypass_rls=on`.
 
 Later phases add the remaining tables without changing these ownership rules.

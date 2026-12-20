@@ -8,11 +8,11 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, UnauthorizedError
-from app.models import User
 from app.core.rls import set_rls_user
+from app.models import User
 from app.modules.auth.session_store import get_session, save_session
-from app.modules.rbac.service import is_platform_user
 from app.modules.rbac.service import (
+    is_platform_user,
     require_event_permission,
     require_organization_permission,
     require_platform_permission,

@@ -1,10 +1,10 @@
 # Eventora API Documentation
 
-Status: Approved module design  
-Version: 1.0  
+Status: Phase 1 endpoints implemented  
+Version: 1.1  
 Date: 2026-12-20
 
-This document defines API conventions and the module breakdown. Endpoint-level OpenAPI details are added as each module is implemented. Until Phase 1 starts, no endpoints exist.
+This document defines API conventions, the module breakdown, and the Phase 1 routes that exist today. Later modules are added here as they are implemented.
 
 ## Conventions
 
@@ -115,9 +115,70 @@ Frontend permission checks never replace these rules.
 - Notifications and campaigns
 - Tasks, finance, reports, AI, subscriptions
 
-## Phase 1 endpoints
+## Implemented Phase 1 endpoints
 
-Phase 1 implements auth, workspaces, platform planner management, organizations, RBAC, invitations, audit logs, and event membership foundation. The exact route list is in [PHASE_1.md](PHASE_1.md). Implemented routes will be copied into this document with request and response schemas.
+These routes exist and are covered by the OpenAPI schema at `/docs`.
+
+Auth:
+
+- `GET /api/v1/auth/csrf`
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/logout`
+- `GET /api/v1/auth/me`
+- `POST /api/v1/auth/verify-email`
+- `POST /api/v1/auth/forgot-password`
+- `POST /api/v1/auth/reset-password`
+- `GET /api/v1/auth/sessions`
+- `DELETE /api/v1/auth/sessions/{session_id}`
+- `POST /api/v1/auth/mfa/enroll`
+- `POST /api/v1/auth/mfa/verify`
+
+Workspaces:
+
+- `GET /api/v1/workspaces`
+- `POST /api/v1/workspaces/select`
+
+Platform:
+
+- `GET /api/v1/platform/dashboard`
+- `GET /api/v1/platform/organizations`
+- `POST /api/v1/platform/organizations`
+- `GET /api/v1/platform/organizations/{org_id}`
+- `PATCH /api/v1/platform/organizations/{org_id}`
+- `POST /api/v1/platform/organizations/{org_id}/suspend`
+- `POST /api/v1/platform/organizations/{org_id}/activate`
+- `GET /api/v1/platform/organizations/{org_id}/users`
+- `GET /api/v1/platform/organizations/{org_id}/events`
+- `GET /api/v1/platform/audit-logs`
+
+Organizations:
+
+- `GET /api/v1/organizations/{org_id}`
+- `PATCH /api/v1/organizations/{org_id}`
+- `GET /api/v1/organizations/{org_id}/dashboard`
+- `GET /api/v1/organizations/{org_id}/members`
+- `POST /api/v1/organizations/{org_id}/invitations`
+- `GET /api/v1/organizations/{org_id}/roles`
+- `POST /api/v1/organizations/{org_id}/roles`
+- `POST /api/v1/organizations/{org_id}/members/{user_id}/roles`
+- `GET /api/v1/organizations/{org_id}/audit-logs`
+
+Events foundation:
+
+- `GET /api/v1/organizations/{org_id}/events`
+- `POST /api/v1/organizations/{org_id}/events`
+- `GET /api/v1/events/{event_id}`
+- `GET /api/v1/events/{event_id}/members`
+- `POST /api/v1/events/{event_id}/members`
+- `POST /api/v1/events/{event_id}/members/{user_id}/roles`
+
+Users and invitations:
+
+- `PATCH /api/v1/users/me`
+- `GET /api/v1/users/me/permissions`
+- `POST /api/v1/invitations/accept`
+
+Mutating browser calls require an `X-CSRF-Token` header matching the `eventora_csrf` cookie. The session cookie is `eventora_session` and is HttpOnly.
 
 ## Idempotency
 

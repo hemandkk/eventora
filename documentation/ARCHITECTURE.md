@@ -112,7 +112,7 @@ eventora/
   CHANGELOG.md
 ```
 
-Application directories are created in Phase 1. Phase 0 contains documentation only.
+Application directories were created in Phase 1. Phase 0 contained documentation only.
 
 ## 5. Backend layering
 
@@ -495,7 +495,7 @@ Job payloads include tenant and event context. Workers re-validate ownership.
 - V1 equals Phases 1–5
 - Event-scoped attendee identity
 - Online-only single-use scans until Phase 8 offline support
-- Documentation first, then Phase 1 implementation after the Phase 1 task breakdown is accepted
+- Documentation first, then Phase 1 implementation after the Phase 1 task breakdown was accepted
 
 ## 18. Open product gaps
 

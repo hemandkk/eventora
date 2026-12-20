@@ -3,10 +3,15 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 
 from app.core.deps import AuthContext, get_current_auth, require_csrf
-from app.core.exceptions import NotFoundError
-from app.models import Event, Organization
+from app.models import Event
 from app.modules.events import service
-from app.modules.events.schemas import EventCreate, EventMemberCreate, EventMemberPublic, EventPublic, EventRoleAssign
+from app.modules.events.schemas import (
+    EventCreate,
+    EventMemberCreate,
+    EventMemberPublic,
+    EventPublic,
+    EventRoleAssign,
+)
 from app.modules.rbac.service import require_event_permission, require_organization_permission
 
 router = APIRouter(tags=["events"])

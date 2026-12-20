@@ -5,7 +5,13 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.deps import AuthContext, get_client_ip, get_current_auth, get_pending_mfa_auth, require_csrf
+from app.core.deps import (
+    AuthContext,
+    get_client_ip,
+    get_current_auth,
+    get_pending_mfa_auth,
+    require_csrf,
+)
 from app.core.security import generate_token, hash_token
 from app.modules.auth import service
 from app.modules.auth.schemas import (
