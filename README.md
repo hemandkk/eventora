@@ -1,0 +1,56 @@
+# Eventora
+
+Multi-tenant SaaS event management and operations platform.
+
+Eventora lets a central company manage multiple event planning organizations. Each planner can create and operate multiple events covering registration, attendees, payments, tickets, access control, and post-event reporting.
+
+This repository currently contains the approved architecture and product documentation. Application code starts in Phase 1 after the Phase 1 task breakdown is accepted.
+
+## Status
+
+- Architecture: approved
+- Current phase: Phase 0 documentation complete
+- Next: accept [documentation/PHASE_1.md](documentation/PHASE_1.md), then implement Phase 1 foundation
+
+## Documentation
+
+| Document | Purpose |
+| --- | --- |
+| [documentation/FRD.md](documentation/FRD.md) | Functional requirements snapshot |
+| [documentation/ARCHITECTURE.md](documentation/ARCHITECTURE.md) | Technical architecture, tenancy, auth, workflows |
+| [documentation/DATABASE.md](documentation/DATABASE.md) | ER model, tables, constraints, tenant boundaries |
+| [documentation/API_DOCUMENTATION.md](documentation/API_DOCUMENTATION.md) | API module breakdown and conventions |
+| [documentation/DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phased delivery plan |
+| [documentation/PHASE_1.md](documentation/PHASE_1.md) | Phase 1 task breakdown |
+| [documentation/CODING_STANDARDS.md](documentation/CODING_STANDARDS.md) | Engineering standards |
+| [documentation/PROGRESS.md](documentation/PROGRESS.md) | Development progress checklist |
+| [CHANGELOG.md](CHANGELOG.md) | Change history |
+
+## Approved architecture decisions
+
+- Modular monolith: Next.js frontend, FastAPI backend, PostgreSQL, Redis, Celery, S3-compatible storage
+- HttpOnly cookie sessions backed by Redis
+- Event-scoped universal attendee identity
+- Razorpay as the first live payment gateway
+- V1 production slice: Phases 1–5
+- Online validation required for single-use scans until Phase 8 offline support
+
+## Planned monorepo layout
+
+```text
+eventora/
+  frontend/           Next.js App Router
+  backend/            FastAPI modular monolith
+  infrastructure/     Docker and Nginx
+  documentation/      Product and engineering docs
+  docker-compose.yml
+  README.md
+```
+
+## Working agreement
+
+1. Implement one module at a time.
+2. Enforce tenant isolation and backend authorization on every request.
+3. Keep attendee identity separate from registration records.
+4. Update architecture, database, API, and progress docs with each module.
+5. Do not treat mock dashboards as completed functionality.
