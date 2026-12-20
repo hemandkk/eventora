@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     cookie_samesite: str = "lax"
     session_ttl_seconds: int = 86400
     cors_origins: str = "http://localhost:3000"
-    seed_superadmin_email: str = "admin@eventora.local"
+    seed_superadmin_email: str = "admin@eventora.com"
     seed_superadmin_password: str = "ChangeMeNow!23"
     seed_superadmin_name: str = "Eventora Super Admin"
     frontend_url: str = "http://localhost:3000"

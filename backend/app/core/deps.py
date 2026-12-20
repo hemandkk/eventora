@@ -9,7 +9,9 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.models import User
+from app.core.rls import set_rls_user
 from app.modules.auth.session_store import get_session, save_session
+from app.modules.rbac.service import is_platform_user
 from app.modules.rbac.service import (
     require_event_permission,
     require_organization_permission,
@@ -50,6 +52,7 @@ def get_current_auth(request: Request, db: Session = Depends(get_db)) -> AuthCon
     user = db.get(User, uuid.UUID(session["user_id"]))
     if user is None or not user.is_active or user.deleted_at is not None:
         raise UnauthorizedError("Account is inactive")
+    set_rls_user(db, str(user.id), is_platform_user(db, user.id))
     save_session(token, session)
     return AuthContext(user=user, session_token=token, session=session, db=db, request=request)
 
