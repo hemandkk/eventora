@@ -1,7 +1,11 @@
 "use client";
 
+export const instant = false;
+
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
+import { Suspense } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -9,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { api, ApiError } from "@/lib/api";
 import type { EventItem, Member } from "@/lib/types";
 
-export default function EventWorkspacePage() {
+function EventWorkspace() {
   const params = useParams<{ eventId: string }>();
   const queryClient = useQueryClient();
   const event = useQuery({
@@ -67,5 +71,13 @@ export default function EventWorkspacePage() {
         </div>
       ) : null}
     </AppShell>
+  );
+}
+
+export default function EventWorkspacePage() {
+  return (
+    <Suspense fallback={<p className="p-8">Loading event...</p>}>
+      <EventWorkspace />
+    </Suspense>
   );
 }

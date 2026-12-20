@@ -1,5 +1,8 @@
 "use client";
 
+export const instant = false;
+
+
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";

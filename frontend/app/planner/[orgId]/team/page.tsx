@@ -1,5 +1,8 @@
 "use client";
 
+export const instant = false;
+
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useState } from "react";
