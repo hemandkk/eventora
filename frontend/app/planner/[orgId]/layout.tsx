@@ -1,7 +1,5 @@
 "use client";
 
-export const instant = false;
-
 
 import { Suspense } from "react";
 import { useParams } from "next/navigation";

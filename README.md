@@ -14,17 +14,17 @@ This repository currently contains the approved architecture and product documen
 
 ## Documentation
 
-| Document | Purpose |
-| --- | --- |
-| [documentation/FRD.md](documentation/FRD.md) | Functional requirements snapshot |
-| [documentation/ARCHITECTURE.md](documentation/ARCHITECTURE.md) | Technical architecture, tenancy, auth, workflows |
-| [documentation/DATABASE.md](documentation/DATABASE.md) | ER model, tables, constraints, tenant boundaries |
-| [documentation/API_DOCUMENTATION.md](documentation/API_DOCUMENTATION.md) | API module breakdown and conventions |
-| [documentation/DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phased delivery plan |
-| [documentation/PHASE_1.md](documentation/PHASE_1.md) | Phase 1 task breakdown |
-| [documentation/CODING_STANDARDS.md](documentation/CODING_STANDARDS.md) | Engineering standards |
-| [documentation/PROGRESS.md](documentation/PROGRESS.md) | Development progress checklist |
-| [CHANGELOG.md](CHANGELOG.md) | Change history |
+| Document                                                                     | Purpose                                          |
+| ---------------------------------------------------------------------------- | ------------------------------------------------ |
+| [documentation/FRD.md](documentation/FRD.md)                                 | Functional requirements snapshot                 |
+| [documentation/ARCHITECTURE.md](documentation/ARCHITECTURE.md)               | Technical architecture, tenancy, auth, workflows |
+| [documentation/DATABASE.md](documentation/DATABASE.md)                       | ER model, tables, constraints, tenant boundaries |
+| [documentation/API_DOCUMENTATION.md](documentation/API_DOCUMENTATION.md)     | API module breakdown and conventions             |
+| [documentation/DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phased delivery plan                             |
+| [documentation/PHASE_1.md](documentation/PHASE_1.md)                         | Phase 1 task breakdown                           |
+| [documentation/CODING_STANDARDS.md](documentation/CODING_STANDARDS.md)       | Engineering standards                            |
+| [documentation/PROGRESS.md](documentation/PROGRESS.md)                       | Development progress checklist                   |
+| [CHANGELOG.md](CHANGELOG.md)                                                 | Change history                                   |
 
 ## Approved architecture decisions
 
