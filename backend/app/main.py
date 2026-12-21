@@ -9,13 +9,16 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.exceptions import AppError, app_error_handler, unhandled_error_handler
 from app.core.logging import configure_logging
+from app.modules.attendees.router import router as attendees_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.events.router import router as events_router
+from app.modules.imports.router import router as imports_router
 from app.modules.invitations.router import router as invitations_router
 from app.modules.microsites.router import router as microsites_router
 from app.modules.organizations.router import router as organizations_router
 from app.modules.platform.router import router as platform_router
+from app.modules.registrations.router import router as registrations_router
 from app.modules.users.router import router as users_router
 from app.modules.workspaces.router import router as workspaces_router
 from app.seed import run_seed
@@ -53,6 +56,9 @@ def create_app() -> FastAPI:
     app.include_router(organizations_router, prefix=prefix)
     app.include_router(events_router, prefix=prefix)
     app.include_router(microsites_router, prefix=prefix)
+    app.include_router(attendees_router, prefix=prefix)
+    app.include_router(registrations_router, prefix=prefix)
+    app.include_router(imports_router, prefix=prefix)
     app.include_router(invitations_router, prefix=prefix)
     app.include_router(audit_router, prefix=prefix)
 

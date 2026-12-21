@@ -8,11 +8,13 @@ Phase 1 is implemented: authentication, organizations, RBAC, workspaces, Super A
 
 Phase 2 is implemented: event creation wizard, settings, branding, microsite themes and builder, public event websites, and SEO metadata.
 
+Phase 3 is implemented: attendee identity, packages, form builder, registration, duplicate review, and import.
+
 ## Status
 
 - Architecture: approved
-- Current phase: Phase 2 event management implemented
-- Next: Phase 3 registration and attendees, after Phase 2 review
+- Current phase: Phase 3 registration and attendees implemented
+- Next: Phase 4 payments and tickets, after Phase 3 review
 
 ## Local development
 
@@ -51,6 +53,7 @@ The test database must exist. `docker-compose.yml` starts the application stack.
 | [documentation/DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phased delivery plan                             |
 | [documentation/PHASE_1.md](documentation/PHASE_1.md)                         | Phase 1 task breakdown                           |
 | [documentation/PHASE_2.md](documentation/PHASE_2.md)                         | Phase 2 implementation notes                     |
+| [documentation/PHASE_3.md](documentation/PHASE_3.md)                         | Phase 3 implementation notes                     |
 | [documentation/CODING_STANDARDS.md](documentation/CODING_STANDARDS.md)       | Engineering standards                            |
 | [documentation/PROGRESS.md](documentation/PROGRESS.md)                       | Development progress checklist                   |
 | [CHANGELOG.md](CHANGELOG.md)                                                 | Change history                                   |

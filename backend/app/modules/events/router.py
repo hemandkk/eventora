@@ -39,6 +39,9 @@ def create_event(org_id: UUID, payload: EventCreate, auth: AuthContext = Depends
 def get_event(event_id: UUID, auth: AuthContext = Depends(get_current_auth)) -> dict:
     event = require_event_permission(auth.db, auth.user_id, event_id, "event.view")
     ensure_event_foundation(auth.db, event)
+    from app.modules.registrations.service import ensure_registration_foundation
+
+    ensure_registration_foundation(auth.db, event)
     return service.serialize_event(event)
 
 

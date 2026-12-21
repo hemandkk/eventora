@@ -48,3 +48,28 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   }
   return data as T;
 }
+
+export async function apiForm<T>(path: string, body: FormData, extraHeaders: Record<string, string> = {}): Promise<T> {
+  const headers = new Headers(extraHeaders);
+  headers.set("X-CSRF-Token", await ensureCsrf());
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers,
+    body,
+    credentials: "include",
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(response.status, data.code ?? "error", data.message ?? data.detail ?? "Request failed");
+  }
+  return data as T;
+}
+
+export async function apiText(path: string): Promise<string> {
+  const response = await fetch(`${API_URL}${path}`, { credentials: "include" });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new ApiError(response.status, "error", "Request failed");
+  }
+  return text;
+}

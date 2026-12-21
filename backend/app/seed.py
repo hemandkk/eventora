@@ -68,7 +68,20 @@ def seed_roles(db: Session, permission_map: dict[str, Permission]) -> dict[str, 
         assigned = [
             code_
             for code_ in permission_map
-            if code_.startswith(("event.", "registration.", "attendee.", "payment.", "ticket.", "access.", "microsite."))
+            if code_.startswith(
+                (
+                    "event.",
+                    "registration.",
+                    "attendee.",
+                    "payment.",
+                    "ticket.",
+                    "access.",
+                    "microsite.",
+                    "form.",
+                    "package.",
+                    "import.",
+                )
+            )
         ] if perms == "*" else perms
         _sync_role_permissions(db, role, permission_map, assigned)
         roles[code] = role

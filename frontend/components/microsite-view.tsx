@@ -12,7 +12,20 @@ function asImages(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.length > 0) : [];
 }
 
-function SectionBlock({ section, branding }: { section: MicrositeSection; branding: EventBranding }) {
+function resolveCtaHref(href: string, publicPath: string): string {
+  if (!href || href === "#registration") return `${publicPath}/register`;
+  return href;
+}
+
+function SectionBlock({
+  section,
+  branding,
+  publicPath,
+}: {
+  section: MicrositeSection;
+  branding: EventBranding;
+  publicPath: string;
+}) {
   const content = section.content ?? {};
   const title = asString(content.title, section.section_type);
 
@@ -32,7 +45,7 @@ function SectionBlock({ section, branding }: { section: MicrositeSection; brandi
         <p className="mt-5 max-w-2xl text-lg opacity-90">{asString(content.subheadline)}</p>
         {asString(content.cta_label) ? (
           <a
-            href={asString(content.cta_href, "#registration")}
+            href={resolveCtaHref(asString(content.cta_href, "#registration"), publicPath)}
             className="mt-8 inline-flex rounded-full px-5 py-3 text-sm font-medium"
             style={{ background: branding.background_color, color: branding.primary_color }}
           >
@@ -109,10 +122,11 @@ export function MicrositeView({ data }: { data: PublicMicrosite }) {
               {item.title}
             </a>
           ))}
+          <a href={`${data.event.public_path}/register`}>Register</a>
         </nav>
       </header>
       {page.sections.map((section) => (
-        <SectionBlock key={section.id} section={section} branding={branding} />
+        <SectionBlock key={section.id} section={section} branding={branding} publicPath={data.event.public_path} />
       ))}
     </div>
   );

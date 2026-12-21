@@ -105,7 +105,7 @@ def default_section_content(section_type: str, event_title: str, venue: str | No
         "partners": {"title": "Partners", "items": []},
         "registration": {
             "title": "Registration",
-            "body": "Registration will open here in a later release.",
+            "body": "Register online, add companions, and receive an individual attendee identity.",
         },
         "venue": {
             "title": "Venue",

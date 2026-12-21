@@ -54,6 +54,8 @@ export default function EventSettingsPage() {
           settings: {
             contact_email: String(form.get("contact_email")) || null,
             contact_phone: String(form.get("contact_phone")) || null,
+            registration_open: form.get("registration_open") === "on",
+            approval_required: form.get("approval_required") === "on",
           },
         });
       }}
@@ -99,6 +101,14 @@ export default function EventSettingsPage() {
           <Input id="contact_phone" name="contact_phone" defaultValue={settings.data.contact_phone ?? ""} />
         </div>
       </div>
+      <label className="flex items-center gap-3 text-sm">
+        <input type="checkbox" name="registration_open" defaultChecked={settings.data.registration_open} />
+        Registration is open
+      </label>
+      <label className="flex items-center gap-3 text-sm">
+        <input type="checkbox" name="approval_required" defaultChecked={settings.data.approval_required} />
+        Require approval for public registrations
+      </label>
       <Button type="submit">Save settings</Button>
     </form>
   );

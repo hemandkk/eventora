@@ -8,6 +8,7 @@ from app.core.deps import AuthContext, get_client_ip, get_current_auth, require_
 from app.core.exceptions import NotFoundError
 from app.core.security import hash_token
 from app.models import Invitation, Organization
+from app.modules.events.service import list_visible_events
 from app.modules.organizations import service
 from app.modules.organizations.schemas import (
     InvitationCreate,
@@ -20,6 +21,7 @@ from app.modules.organizations.schemas import (
     RolePublic,
 )
 from app.modules.rbac.service import require_organization_permission
+from app.modules.registrations.service import dashboard_counts
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
@@ -120,19 +122,16 @@ def assign_role(
 @router.get("/{org_id}/dashboard")
 def dashboard(org_id: UUID, auth: AuthContext = Depends(get_current_auth)) -> dict:
     require_organization_permission(auth.db, auth.user_id, org_id, "organization.view")
-    from app.modules.events.service import list_visible_events
-
     members = service.list_members(auth.db, org_id)
     events = list_visible_events(auth.db, auth.user_id, org_id)
+    counts = dashboard_counts(auth.db, [event.id for event in events])
     return {
         "events": len(events),
         "members": len(members),
-        "registrations": None,
-        "attendees": None,
+        "registrations": counts["registrations"],
+        "attendees": counts["attendees"],
         "revenue": None,
         "notes": {
-            "registrations": "Available after Phase 3",
-            "attendees": "Available after Phase 3",
             "revenue": "Available after Phase 4",
         },
     }

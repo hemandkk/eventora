@@ -18,6 +18,18 @@ export default function EventOverviewPage() {
     queryKey: ["event", params.eventId],
     queryFn: () => api<EventItem>(`/api/v1/events/${params.eventId}`),
   });
+  const dashboard = useQuery({
+    queryKey: ["registration-dashboard", params.eventId],
+    queryFn: () =>
+      api<{
+        registrations: number;
+        attendees: number;
+        confirmed: number;
+        pending_payment: number;
+        pending_approval: number;
+        duplicate_reviews: number;
+      }>(`/api/v1/events/${params.eventId}/registration-dashboard`),
+  });
   const publish = useMutation({
     mutationFn: () => api<EventItem>(`/api/v1/events/${params.eventId}/publish`, { method: "POST" }),
     onSuccess: () => {
@@ -74,6 +86,25 @@ export default function EventOverviewPage() {
           <CardContent className="capitalize">{event.data.visibility}</CardContent>
         </Card>
       </div>
+      {dashboard.data ? (
+        <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
+          {[
+            ["Registrations", dashboard.data.registrations],
+            ["Attendees", dashboard.data.attendees],
+            ["Confirmed", dashboard.data.confirmed],
+            ["Pending payment", dashboard.data.pending_payment],
+            ["Pending approval", dashboard.data.pending_approval],
+            ["Duplicate reviews", dashboard.data.duplicate_reviews],
+          ].map(([label, value]) => (
+            <Card key={String(label)}>
+              <CardHeader>
+                <CardTitle>{label}</CardTitle>
+              </CardHeader>
+              <CardContent className="font-heading text-3xl">{value}</CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {event.data.status === "published" ? (
           <>
@@ -92,6 +123,14 @@ export default function EventOverviewPage() {
         <Link href={`/events/${event.data.id}/microsite`} className={cn(buttonVariants({ variant: "outline" }))}>
           Edit microsite
         </Link>
+        <Link href={`/events/${event.data.id}/registrations`} className={cn(buttonVariants({ variant: "outline" }))}>
+          Registrations
+        </Link>
+        {event.data.status === "published" ? (
+          <Link href={`/e/${event.data.slug}/register`} className={cn(buttonVariants({ variant: "outline" }))}>
+            Public registration
+          </Link>
+        ) : null}
       </div>
     </div>
   );

@@ -14,7 +14,8 @@ All notable changes to Eventora are recorded in this file.
 - Phase 2 event management: creation wizard, settings, branding, microsite themes, section builder, public event pages, and SEO metadata.
 - Phase 2 tenant isolation tests for branding and microsite access.
 - Redesigned planner, platform, and event shells with Eventora typography and color tokens.
+- Phase 3 registration: event-scoped attendee identity, packages, versioned forms, public and admin registration, duplicate review, and CSV/Excel import.
 
 ### Notes
 
-- Phase 3 has not started.
+- Phase 4 payments and tickets have not started.

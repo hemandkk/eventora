@@ -128,6 +128,9 @@ def create_event(db: Session, organization: Organization, payload: EventCreate, 
             assigned_by=actor.id,
         )
     ensure_event_foundation(db, event, payload.theme_code)
+    from app.modules.registrations.service import ensure_registration_foundation
+
+    ensure_registration_foundation(db, event)
     settings = get_event_settings(db, event)
     settings.contact_email = str(payload.contact_email) if payload.contact_email else None
     settings.contact_phone = payload.contact_phone

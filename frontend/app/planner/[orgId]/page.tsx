@@ -16,6 +16,8 @@ export default function PlannerDashboardPage() {
       api<{
         events: number;
         members: number;
+        registrations: number;
+        attendees: number;
       }>(`/api/v1/organizations/${params.orgId}/dashboard`),
   });
 
@@ -33,7 +35,7 @@ export default function PlannerDashboardPage() {
           Create event
         </Link>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardHeader>
             <CardTitle>Events</CardTitle>
@@ -45,6 +47,18 @@ export default function PlannerDashboardPage() {
             <CardTitle>Team members</CardTitle>
           </CardHeader>
           <CardContent className="font-heading text-4xl">{query.data.members}</CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Registrations</CardTitle>
+          </CardHeader>
+          <CardContent className="font-heading text-4xl">{query.data.registrations}</CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Attendees</CardTitle>
+          </CardHeader>
+          <CardContent className="font-heading text-4xl">{query.data.attendees}</CardContent>
         </Card>
       </div>
     </div>

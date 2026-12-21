@@ -4,9 +4,9 @@ Last updated: 2026-12-21
 
 ## Current status
 
-- Phase: 2 — Event management implemented
-- Application code: Phases 1 and 2 complete
-- Next action: review Phase 2, then start Phase 3
+- Phase: 3 — Registration and attendees implemented
+- Application code: Phases 1, 2, and 3 complete
+- Next action: review Phase 3, then start Phase 4
 
 ## Phase 0 — Architecture and documentation
 
@@ -50,13 +50,13 @@ Last updated: 2026-12-21
 
 ## Phase 3 — Registration and attendees
 
-- [ ] Universal attendee identity
-- [ ] Packages and entitlements
-- [ ] Versioned form builder
-- [ ] Online, group, and companion registration
-- [ ] Duplicate review
-- [ ] Attendee administration
-- [ ] Excel/CSV import with mapping, history, and idempotent retry
+- [x] Universal attendee identity
+- [x] Packages and entitlements
+- [x] Versioned form builder
+- [x] Online, group, and companion registration
+- [x] Duplicate review
+- [x] Attendee administration
+- [x] Excel/CSV import with mapping, history, and idempotent retry
 
 ## Phase 4 — Payments and tickets
 

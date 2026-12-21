@@ -1,10 +1,10 @@
 # Eventora API Documentation
 
-Status: Phase 2 endpoints implemented  
-Version: 1.2  
+Status: Phase 3 endpoints implemented  
+Version: 1.3  
 Date: 2026-12-21
 
-This document defines API conventions, the module breakdown, and the Phase 1 and Phase 2 routes that exist today. Later modules are added here as they are implemented.
+This document defines API conventions, the module breakdown, and the Phase 1 through Phase 3 routes that exist today. Later modules are added here as they are implemented.
 
 ## Conventions
 
@@ -191,6 +191,46 @@ Microsites:
 - `GET /api/v1/public/sitemap`
 
 Event creation accepts wizard fields including `slug`, `theme_code`, optional `admin_email`, venue, location, visibility, and contact details. Publishing sets status to `published` and makes a private event public. Public microsite reads return published `public` or `unlisted` events only. Draft, unpublished, and private events return 404.
+
+Attendees:
+
+- `GET /api/v1/events/{event_id}/attendees`
+- `POST /api/v1/events/{event_id}/attendees`
+- `GET /api/v1/events/{event_id}/attendees/export`
+- `GET /api/v1/events/{event_id}/attendees/matches`
+- `POST /api/v1/events/{event_id}/attendees/matches/{match_id}`
+- `POST /api/v1/events/{event_id}/attendees/merge`
+- `GET /api/v1/events/{event_id}/attendees/{attendee_id}`
+- `PATCH /api/v1/events/{event_id}/attendees/{attendee_id}`
+- `POST /api/v1/events/{event_id}/attendees/{attendee_id}/notes`
+- `POST /api/v1/events/{event_id}/attendees/{attendee_id}/consents`
+
+Registration:
+
+- `GET /api/v1/events/{event_id}/packages`
+- `POST /api/v1/events/{event_id}/packages`
+- `PATCH /api/v1/events/{event_id}/packages/{package_id}`
+- `GET /api/v1/events/{event_id}/forms`
+- `PUT /api/v1/events/{event_id}/forms`
+- `POST /api/v1/events/{event_id}/forms/publish`
+- `GET /api/v1/events/{event_id}/registration-dashboard`
+- `GET /api/v1/events/{event_id}/registrations`
+- `POST /api/v1/events/{event_id}/registrations`
+- `GET /api/v1/events/{event_id}/registrations/{registration_id}`
+- `PATCH /api/v1/events/{event_id}/registrations/{registration_id}`
+- `GET /api/v1/public/events/{slug}/registration`
+- `POST /api/v1/public/events/{slug}/registrations`
+
+Imports:
+
+- `GET /api/v1/events/{event_id}/imports`
+- `POST /api/v1/events/{event_id}/imports`
+- `GET /api/v1/events/{event_id}/imports/{job_id}`
+- `PATCH /api/v1/events/{event_id}/imports/{job_id}`
+- `POST /api/v1/events/{event_id}/imports/{job_id}/run`
+- `GET /api/v1/events/{event_id}/imports/{job_id}/invalid`
+
+Public registration requires a published public or unlisted event with registration open. Free and complimentary registrations confirm immediately. Paid packages remain `pending_payment` until Phase 4.
 
 Users and invitations:
 
