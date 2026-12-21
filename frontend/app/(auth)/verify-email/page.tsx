@@ -7,18 +7,15 @@ import { api, ApiError } from "@/lib/api";
 
 function Verify() {
   const params = useSearchParams();
-  const [message, setMessage] = useState("Verifying email...");
+  const token = params.get("token");
+  const [message, setMessage] = useState(token ? "Verifying email..." : "Verification token is missing.");
 
   useEffect(() => {
-    const token = params.get("token");
-    if (!token) {
-      setMessage("Verification token is missing.");
-      return;
-    }
+    if (!token) return;
     api("/api/v1/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) })
       .then(() => setMessage("Email verified. You can sign in."))
       .catch((err) => setMessage(err instanceof ApiError ? err.message : "Verification failed"));
-  }, [params]);
+  }, [token]);
 
   return (
     <Card className="w-full max-w-md">

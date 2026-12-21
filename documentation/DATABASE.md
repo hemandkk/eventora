@@ -1,10 +1,10 @@
 # Eventora Database Design
 
-Status: Phase 1 schema implemented  
-Version: 1.1  
-Date: 2026-12-20
+Status: Phase 2 schema implemented  
+Version: 1.2  
+Date: 2026-12-21
 
-PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
+PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
 
 ## 1. Design principles
 
@@ -127,7 +127,7 @@ Planner tenants.
 
 - `id`, `organization_id`, `title`, `slug`, `timezone`
 - `starts_at`, `ends_at`, `venue`, `location`, `description`
-- `category`, `event_type`, `visibility`, `status`
+- `category`, `event_type`, `visibility`, `status`, `published_at`
 - `created_at`, `updated_at`, `deleted_at`
 - Unique: public `slug`
 - FK: `organization_id`
@@ -196,26 +196,34 @@ Platform billing tables are separate from event `payments`.
 
 ### event_settings
 
-- `event_id`, `organization_id`, `registration_open`, `approval_required`
+- `id`, `event_id`, `organization_id`, `registration_open`, `approval_required`
+- `contact_email`, `contact_phone`
 - `config` JSONB for extensible non-core settings
+- Unique: `event_id`
 
 ### event_branding
 
-- `event_id`, `theme_id`, colors, fonts, logo, banner, thumbnail, favicon keys
+- `id`, `event_id`, `organization_id`, `theme_id`
+- colors, fonts
+- `logo_url`, `banner_url`, `thumbnail_url`, `favicon_url`
+- Unique: `event_id`
 
 ### microsite_themes
 
 - `id`, `scope`: global, planner, event
-- `organization_id`, `event_id`, `name`, `layout` JSONB
+- `organization_id`, `event_id`, `code`, `name`, `description`, `layout` JSONB, `is_system`
+- Unique: `(scope, code)`
+- Seeded global themes: `atelier`, `harbor`, `nocturne`, `pulse`
 
 ### microsite_pages
 
 - `id`, `organization_id`, `event_id`, `slug`, `title`, `status`, `sort_order`
-- SEO fields: title, description, social image, canonical, indexing
+- SEO fields: `seo_title`, `seo_description`, `seo_image_url`, `canonical_url`, `robots_index`
+- Unique: `(event_id, slug)`
 
 ### microsite_sections
 
-- `id`, `page_id`, `section_type`, `sort_order`, `content` JSONB, `is_visible`
+- `id`, `organization_id`, `event_id`, `page_id`, `section_type`, `sort_order`, `content` JSONB, `is_visible`
 
 ### event_domains
 
@@ -494,5 +502,17 @@ Migration `992cdcffd41c_phase1_foundation` creates:
 Row-level security is enabled and forced on `organizations`, `events`, `event_members`, `invitations`, and `audit_logs`. `organization_members` is intentionally left without RLS because policies that query it would recurse. Application authorization still checks membership.
 
 Authenticated requests set `app.user_id` and `app.is_platform`. Unauthenticated flows and seeding set `app.bypass_rls=on`.
+
+## 16. Phase 2 tables
+
+Migration `c3a8f1d02b47_phase2_events_microsites` adds `events.published_at` and creates:
+
+- `microsite_themes`
+- `event_settings`
+- `event_branding`
+- `microsite_pages`
+- `microsite_sections`
+
+Row-level security is enabled and forced on `event_settings`, `event_branding`, `microsite_pages`, `microsite_sections`, and `microsite_themes`. Global themes remain readable because `organization_id` is null. Public microsite reads use the unauthenticated bypass path and return published content only.
 
 Later phases add the remaining tables without changing these ownership rules.

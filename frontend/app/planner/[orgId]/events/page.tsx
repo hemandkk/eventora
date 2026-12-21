@@ -1,60 +1,71 @@
 "use client";
 
-
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { api, ApiError } from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { api } from "@/lib/api";
 import type { EventItem } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export default function PlannerEventsPage() {
   const params = useParams<{ orgId: string }>();
-  const queryClient = useQueryClient();
   const events = useQuery({
     queryKey: ["events", params.orgId],
     queryFn: () => api<EventItem[]>(`/api/v1/organizations/${params.orgId}/events`),
   });
-  const create = useMutation({
-    mutationFn: (title: string) =>
-      api(`/api/v1/organizations/${params.orgId}/events`, { method: "POST", body: JSON.stringify({ title }) }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["events", params.orgId] });
-      toast.success("Event created");
-    },
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Unable to create event"),
-  });
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Events</h1>
-      <form
-        className="flex max-w-xl gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          create.mutate(String(form.get("title")));
-          event.currentTarget.reset();
-        }}
-      >
-        <Input name="title" placeholder="Event title" required />
-        <Button type="submit">Create stub event</Button>
-      </form>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Planner workspace</p>
+          <h1 className="mt-2 font-heading text-4xl">Events</h1>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
+            Create an independent event website with its own branding, team, and public page.
+          </p>
+        </div>
+        <Link href={`/planner/${params.orgId}/events/new`} className={cn(buttonVariants())}>
+          Create event
+        </Link>
+      </div>
+      {events.isLoading ? <p>Loading events...</p> : null}
+      {events.error ? <p className="text-destructive">Unable to load events.</p> : null}
       {events.data?.length ? (
-        <ul className="space-y-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {events.data.map((event) => (
-            <li key={event.id} className="rounded-lg border bg-background p-3">
-              <Link className="underline" href={`/events/${event.id}`}>
-                {event.title}
-              </Link>
-            </li>
+            <Card key={event.id}>
+              <CardHeader className="flex flex-row items-start justify-between gap-3">
+                <div>
+                  <CardTitle className="font-heading text-2xl">{event.title}</CardTitle>
+                  <p className="mt-1 text-sm text-muted-foreground">/{event.slug}</p>
+                </div>
+                <Badge variant={event.status === "published" ? "default" : "secondary"}>{event.status}</Badge>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-2">
+                <Link href={`/events/${event.id}`} className={cn(buttonVariants({ variant: "outline" }))}>
+                  Open workspace
+                </Link>
+                {event.status === "published" ? (
+                  <Link href={`/e/${event.slug}`} className={cn(buttonVariants({ variant: "ghost" }))}>
+                    View website
+                  </Link>
+                ) : null}
+              </CardContent>
+            </Card>
           ))}
-        </ul>
-      ) : (
-        <p className="text-muted-foreground">No events yet. Phase 2 will add the full creation wizard.</p>
-      )}
+        </div>
+      ) : null}
+      {events.data && events.data.length === 0 ? (
+        <Card>
+          <CardContent className="py-10">
+            <p className="font-heading text-2xl">No events yet</p>
+            <p className="mt-2 text-muted-foreground">Start with the creation wizard to publish the first microsite.</p>
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }

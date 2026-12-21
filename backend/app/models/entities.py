@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
     UniqueConstraint,
@@ -124,6 +125,7 @@ class Event(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     event_type: Mapped[str | None] = mapped_column(String(80), nullable=True)
     visibility: Mapped[str] = mapped_column(String(40), default="private")
     status: Mapped[str] = mapped_column(String(40), default="draft", index=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     organization: Mapped[Organization] = relationship()
@@ -228,3 +230,81 @@ class AuditLog(UUIDPrimaryKeyMixin, Base):
     user_agent: Mapped[str | None] = mapped_column(String(400), nullable=True)
     metadata_json: Mapped[dict] = mapped_column("metadata", JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class MicrositeTheme(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "microsite_themes"
+    __table_args__ = (UniqueConstraint("scope", "code"),)
+
+    scope: Mapped[str] = mapped_column(String(40), default="global", index=True)
+    organization_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("organizations.id"), nullable=True, index=True
+    )
+    event_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("events.id"), nullable=True, index=True)
+    code: Mapped[str] = mapped_column(String(80), index=True)
+    name: Mapped[str] = mapped_column(String(160))
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    layout: Mapped[dict] = mapped_column(JSONB, default=dict)
+    is_system: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class EventSettings(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "event_settings"
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), index=True)
+    event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("events.id"), unique=True, index=True)
+    registration_open: Mapped[bool] = mapped_column(Boolean, default=False)
+    approval_required: Mapped[bool] = mapped_column(Boolean, default=False)
+    contact_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    contact_phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    config: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class EventBranding(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "event_branding"
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), index=True)
+    event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("events.id"), unique=True, index=True)
+    theme_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("microsite_themes.id"), nullable=True)
+    primary_color: Mapped[str] = mapped_column(String(20), default="#1B3A4B")
+    secondary_color: Mapped[str] = mapped_column(String(20), default="#C4A46B")
+    accent_color: Mapped[str] = mapped_column(String(20), default="#E8D7B0")
+    background_color: Mapped[str] = mapped_column(String(20), default="#F7F1E8")
+    text_color: Mapped[str] = mapped_column(String(20), default="#1A1714")
+    heading_font: Mapped[str] = mapped_column(String(80), default="Fraunces")
+    body_font: Mapped[str] = mapped_column(String(80), default="Source Sans 3")
+    logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    banner_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    thumbnail_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    favicon_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    theme: Mapped[MicrositeTheme | None] = relationship()
+
+
+class MicrositePage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "microsite_pages"
+    __table_args__ = (UniqueConstraint("event_id", "slug"),)
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), index=True)
+    event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("events.id"), index=True)
+    slug: Mapped[str] = mapped_column(String(160), default="home")
+    title: Mapped[str] = mapped_column(String(200), default="Home")
+    status: Mapped[str] = mapped_column(String(40), default="draft")
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    seo_title: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    seo_description: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    seo_image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    canonical_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    robots_index: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class MicrositeSection(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "microsite_sections"
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), index=True)
+    event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("events.id"), index=True)
+    page_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("microsite_pages.id"), index=True)
+    section_type: Mapped[str] = mapped_column(String(40), index=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    content: Mapped[dict] = mapped_column(JSONB, default=dict)
+    is_visible: Mapped[bool] = mapped_column(Boolean, default=True)

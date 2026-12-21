@@ -5,6 +5,7 @@ from app.core.config import get_settings
 from app.core.rls import set_rls_bypass
 from app.core.security import hash_password, utcnow
 from app.models import Permission, Role, RolePermission, User
+from app.modules.microsites.service import seed_themes
 from app.modules.rbac.catalog import (
     EVENT_ROLE_PERMISSIONS,
     ORGANIZATION_ROLE_PERMISSIONS,
@@ -64,7 +65,11 @@ def seed_roles(db: Session, permission_map: dict[str, Permission]) -> dict[str, 
         roles[code] = role
     for code, perms in EVENT_ROLE_PERMISSIONS.items():
         role = _ensure_role(db, scope="event", code=code)
-        assigned = [code_ for code_ in permission_map if code_.startswith(("event.", "registration.", "attendee.", "payment.", "ticket.", "access."))] if perms == "*" else perms
+        assigned = [
+            code_
+            for code_ in permission_map
+            if code_.startswith(("event.", "registration.", "attendee.", "payment.", "ticket.", "access.", "microsite."))
+        ] if perms == "*" else perms
         _sync_role_permissions(db, role, permission_map, assigned)
         roles[code] = role
     return roles
@@ -91,5 +96,6 @@ def run_seed(db: Session) -> None:
     set_rls_bypass(db, True)
     permission_map = seed_permissions(db)
     roles = seed_roles(db, permission_map)
+    seed_themes(db)
     seed_superadmin(db, roles)
     db.commit()

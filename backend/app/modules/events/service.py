@@ -3,11 +3,35 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ConflictError, NotFoundError
+from app.core.config import get_settings
+from app.core.exceptions import AppError, ConflictError, NotFoundError
+from app.core.security import utcnow
 from app.core.slugs import slugify
-from app.models import Event, EventMember, Organization, Role, User, UserRoleAssignment
+from app.models import (
+    Event,
+    EventBranding,
+    EventMember,
+    EventSettings,
+    Organization,
+    Role,
+    User,
+    UserRoleAssignment,
+)
 from app.modules.audit.service import write_audit
-from app.modules.events.schemas import EventCreate
+from app.modules.events.schemas import (
+    EventBrandingUpdate,
+    EventCreate,
+    EventSettingsUpdate,
+    EventUpdate,
+)
+from app.modules.microsites.service import (
+    apply_theme,
+    branding_public,
+    ensure_event_foundation,
+    get_branding,
+)
+from app.modules.microsites.service import get_settings as get_event_settings
+from app.modules.organizations.service import create_invitation
 from app.modules.rbac.catalog import ORG_WIDE_EVENT_ACCESS_ROLES
 from app.modules.rbac.service import (
     assign_role,
@@ -17,26 +41,70 @@ from app.modules.rbac.service import (
     user_organization_role_codes,
 )
 
+ALLOWED_VISIBILITY = {"private", "public", "unlisted"}
 
-def unique_event_slug(db: Session, base: str) -> str:
+
+def unique_event_slug(db: Session, base: str, exclude_id: uuid.UUID | None = None) -> str:
     slug = slugify(base)
     candidate = slug
     index = 2
-    while db.scalar(select(Event).where(Event.slug == candidate)):
+    while True:
+        stmt = select(Event).where(Event.slug == candidate)
+        if exclude_id:
+            stmt = stmt.where(Event.id != exclude_id)
+        if db.scalar(stmt) is None:
+            return candidate
         candidate = f"{slug}-{index}"
         index += 1
-    return candidate
 
 
-def create_stub_event(db: Session, organization: Organization, payload: EventCreate, actor: User) -> Event:
+def serialize_event(event: Event, admin_invitation_token: str | None = None) -> dict:
+    return {
+        "id": event.id,
+        "organization_id": event.organization_id,
+        "title": event.title,
+        "slug": event.slug,
+        "timezone": event.timezone,
+        "status": event.status,
+        "visibility": event.visibility,
+        "description": event.description,
+        "starts_at": event.starts_at,
+        "ends_at": event.ends_at,
+        "venue": event.venue,
+        "location": event.location,
+        "category": event.category,
+        "event_type": event.event_type,
+        "published_at": event.published_at,
+        "public_path": f"/e/{event.slug}",
+        "created_at": event.created_at,
+        "admin_invitation_token": admin_invitation_token if get_settings().is_development else None,
+    }
+
+
+def create_event(db: Session, organization: Organization, payload: EventCreate, actor: User) -> tuple[Event, str | None]:
+    if payload.visibility not in ALLOWED_VISIBILITY:
+        raise AppError("invalid_visibility", "Visibility must be private, public, or unlisted", 400)
+    if payload.slug:
+        requested = slugify(payload.slug)
+        if db.scalar(select(Event).where(Event.slug == requested)):
+            raise ConflictError("This public slug is already in use")
+        slug = requested
+    else:
+        slug = unique_event_slug(db, payload.title)
     event = Event(
         organization_id=organization.id,
         title=payload.title,
-        slug=unique_event_slug(db, payload.slug or payload.title),
+        slug=slug,
         timezone=payload.timezone,
         description=payload.description,
+        starts_at=payload.starts_at,
+        ends_at=payload.ends_at,
+        venue=payload.venue,
+        location=payload.location,
+        category=payload.category,
+        event_type=payload.event_type,
         status="draft",
-        visibility="private",
+        visibility=payload.visibility,
     )
     db.add(event)
     db.flush()
@@ -59,12 +127,134 @@ def create_stub_event(db: Session, organization: Organization, payload: EventCre
             event_id=event.id,
             assigned_by=actor.id,
         )
+    ensure_event_foundation(db, event, payload.theme_code)
+    settings = get_event_settings(db, event)
+    settings.contact_email = str(payload.contact_email) if payload.contact_email else None
+    settings.contact_phone = payload.contact_phone
+    invite_token = None
+    if payload.admin_email:
+        admin_role = get_role_by_code(db, scope="event", code="event_admin")
+        if admin_role is None:
+            raise NotFoundError("Event admin role not found")
+        existing_user = db.scalar(select(User).where(User.email == str(payload.admin_email).lower()))
+        if existing_user and existing_user.id != actor.id:
+            add_event_member(db, event, existing_user.email, "event_admin", actor)
+        elif existing_user is None:
+            invite_token = create_invitation(
+                db,
+                organization=organization,
+                email=str(payload.admin_email).lower(),
+                role=admin_role,
+                invited_by=actor,
+                event_id=event.id,
+            )
     write_audit(
         db,
         action="event.create",
         resource_type="event",
         actor_user_id=actor.id,
         organization_id=organization.id,
+        event_id=event.id,
+        resource_id=str(event.id),
+    )
+    db.flush()
+    return event, invite_token
+
+
+def update_event(db: Session, event: Event, payload: EventUpdate, actor: User) -> Event:
+    data = payload.model_dump(exclude_unset=True)
+    if "visibility" in data and data["visibility"] not in ALLOWED_VISIBILITY:
+        raise AppError("invalid_visibility", "Visibility must be private, public, or unlisted", 400)
+    if data.get("slug"):
+        requested = slugify(data["slug"])
+        clash = db.scalar(select(Event).where(Event.slug == requested, Event.id != event.id))
+        if clash:
+            raise ConflictError("This public slug is already in use")
+        data["slug"] = requested
+    for key, value in data.items():
+        setattr(event, key, value)
+    write_audit(
+        db,
+        action="event.update",
+        resource_type="event",
+        actor_user_id=actor.id,
+        organization_id=event.organization_id,
+        event_id=event.id,
+        resource_id=str(event.id),
+    )
+    db.flush()
+    return event
+
+
+def update_settings(db: Session, event: Event, payload: EventSettingsUpdate, actor: User) -> EventSettings:
+    settings = get_event_settings(db, event)
+    data = payload.model_dump(exclude_unset=True)
+    if "contact_email" in data and data["contact_email"] is not None:
+        data["contact_email"] = str(data["contact_email"])
+    for key, value in data.items():
+        setattr(settings, key, value)
+    write_audit(
+        db,
+        action="event.settings.update",
+        resource_type="event_settings",
+        actor_user_id=actor.id,
+        organization_id=event.organization_id,
+        event_id=event.id,
+        resource_id=str(event.id),
+    )
+    db.flush()
+    return settings
+
+
+def update_branding(db: Session, event: Event, payload: EventBrandingUpdate, actor: User) -> EventBranding:
+    branding = get_branding(db, event)
+    data = payload.model_dump(exclude_unset=True)
+    theme_code = data.pop("theme_code", None)
+    if theme_code:
+        branding = apply_theme(db, event, theme_code)
+    for key, value in data.items():
+        setattr(branding, key, value)
+    write_audit(
+        db,
+        action="event.branding.update",
+        resource_type="event_branding",
+        actor_user_id=actor.id,
+        organization_id=event.organization_id,
+        event_id=event.id,
+        resource_id=str(event.id),
+    )
+    db.flush()
+    return branding
+
+
+def publish_event(db: Session, event: Event, actor: User) -> Event:
+    ensure_event_foundation(db, event)
+    if event.visibility == "private":
+        event.visibility = "public"
+    event.status = "published"
+    event.published_at = utcnow()
+    write_audit(
+        db,
+        action="event.publish",
+        resource_type="event",
+        actor_user_id=actor.id,
+        organization_id=event.organization_id,
+        event_id=event.id,
+        resource_id=str(event.id),
+    )
+    db.flush()
+    return event
+
+
+def unpublish_event(db: Session, event: Event, actor: User) -> Event:
+    event.status = "draft"
+    event.published_at = None
+    write_audit(
+        db,
+        action="event.unpublish",
+        resource_type="event",
+        actor_user_id=actor.id,
+        organization_id=event.organization_id,
         event_id=event.id,
         resource_id=str(event.id),
     )
@@ -193,3 +383,18 @@ def assign_event_role(db: Session, event: Event, user_id: uuid.UUID, role_code: 
         resource_id=str(user_id),
         metadata={"role": role_code},
     )
+
+
+def settings_public(settings: EventSettings) -> dict:
+    return {
+        "event_id": settings.event_id,
+        "registration_open": settings.registration_open,
+        "approval_required": settings.approval_required,
+        "contact_email": settings.contact_email,
+        "contact_phone": settings.contact_phone,
+        "config": settings.config,
+    }
+
+
+def branding_response(db: Session, event: Event) -> dict:
+    return branding_public(db, get_branding(db, event))

@@ -1,12 +1,12 @@
 # Eventora Development Progress
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ## Current status
 
-- Phase: 1 — Foundation implemented
-- Application code: Phase 1 complete
-- Next action: review Phase 1, then start Phase 2
+- Phase: 2 — Event management implemented
+- Application code: Phases 1 and 2 complete
+- Next action: review Phase 2, then start Phase 3
 
 ## Phase 0 — Architecture and documentation
 
@@ -43,10 +43,10 @@ Last updated: 2026-12-20
 
 ## Phase 2 — Event management
 
-- [ ] Event creation wizard
-- [ ] Event settings and branding
-- [ ] Microsite themes and builder
-- [ ] Public event pages and SEO
+- [x] Event creation wizard
+- [x] Event settings and branding
+- [x] Microsite themes and builder
+- [x] Public event pages and SEO
 
 ## Phase 3 — Registration and attendees
 

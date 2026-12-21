@@ -41,7 +41,8 @@ export default function WorkspacesPage() {
 
   return (
     <div className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Choose a workspace</h1>
+      <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Eventora</p>
+      <h1 className="mt-2 mb-6 font-heading text-4xl">Choose a workspace</h1>
       {items.length === 0 ? (
         <p className="text-muted-foreground">No workspaces are assigned to this account.</p>
       ) : (
@@ -49,7 +50,7 @@ export default function WorkspacesPage() {
           {items.map((item) => (
             <Card key={`${item.type}-${item.id}`}>
               <CardHeader>
-                <CardTitle className="text-lg">{item.name}</CardTitle>
+                <CardTitle className="font-heading text-2xl">{item.name}</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center justify-between">
                 <span className="text-sm capitalize text-muted-foreground">{item.type}</span>

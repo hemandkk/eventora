@@ -1,81 +1,98 @@
 "use client";
 
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense } from "react";
 import { toast } from "sonner";
-import { AppShell } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, ApiError } from "@/lib/api";
-import type { EventItem, Member } from "@/lib/types";
+import type { EventItem } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-function EventWorkspace() {
+export default function EventOverviewPage() {
   const params = useParams<{ eventId: string }>();
   const queryClient = useQueryClient();
   const event = useQuery({
     queryKey: ["event", params.eventId],
     queryFn: () => api<EventItem>(`/api/v1/events/${params.eventId}`),
   });
-  const members = useQuery({
-    queryKey: ["event-members", params.eventId],
-    queryFn: () => api<Member[]>(`/api/v1/events/${params.eventId}/members`),
-    enabled: Boolean(event.data),
-  });
-  const addMember = useMutation({
-    mutationFn: (payload: { email: string; role_code: string }) =>
-      api(`/api/v1/events/${params.eventId}/members`, { method: "POST", body: JSON.stringify(payload) }),
+  const publish = useMutation({
+    mutationFn: () => api<EventItem>(`/api/v1/events/${params.eventId}/publish`, { method: "POST" }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["event-members", params.eventId] });
-      toast.success("Member added");
+      queryClient.invalidateQueries({ queryKey: ["event", params.eventId] });
+      toast.success("Event website published");
     },
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Unable to add member"),
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Unable to publish"),
+  });
+  const unpublish = useMutation({
+    mutationFn: () => api<EventItem>(`/api/v1/events/${params.eventId}/unpublish`, { method: "POST" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["event", params.eventId] });
+      toast.success("Event unpublished");
+    },
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Unable to unpublish"),
   });
 
-  return (
-    <AppShell title="Event" nav={[{ href: `/events/${params.eventId}`, label: "Membership" }]}>
-      {event.isLoading ? <p>Loading event...</p> : null}
-      {event.error ? <p className="text-destructive">You do not have access to this event.</p> : null}
-      {event.data ? (
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-2xl font-semibold">{event.data.title}</h1>
-            <p className="text-sm text-muted-foreground">Foundation workspace for event membership.</p>
-          </div>
-          <form
-            className="flex max-w-xl gap-2"
-            onSubmit={(formEvent) => {
-              formEvent.preventDefault();
-              const form = new FormData(formEvent.currentTarget);
-              addMember.mutate({ email: String(form.get("email")), role_code: String(form.get("role_code")) });
-            }}
-          >
-            <Input name="email" type="email" placeholder="Member email" required />
-            <Input name="role_code" defaultValue="event_admin" />
-            <Button type="submit">Add member</Button>
-          </form>
-          {members.data?.length ? (
-            <ul className="space-y-2">
-              {members.data.map((member) => (
-                <li key={member.id} className="rounded-lg border bg-background p-3">
-                  {member.full_name} · {member.email} · {member.roles.join(", ")}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">No event members to display.</p>
-          )}
-        </div>
-      ) : null}
-    </AppShell>
-  );
-}
+  if (event.isLoading) return <p>Loading event...</p>;
+  if (event.error || !event.data) return <p className="text-destructive">You do not have access to this event.</p>;
 
-export default function EventWorkspacePage() {
   return (
-    <Suspense fallback={<p className="p-8">Loading event...</p>}>
-      <EventWorkspace />
-    </Suspense>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Event workspace</p>
+          <h1 className="mt-2 font-heading text-4xl">{event.data.title}</h1>
+          <p className="mt-2 text-muted-foreground">{event.data.description || "No description yet."}</p>
+        </div>
+        <Badge>{event.data.status}</Badge>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Public slug</CardTitle>
+          </CardHeader>
+          <CardContent>/{event.data.slug}</CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Venue</CardTitle>
+          </CardHeader>
+          <CardContent>{event.data.venue || "Not set"}</CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Location</CardTitle>
+          </CardHeader>
+          <CardContent>{event.data.location || "Not set"}</CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Visibility</CardTitle>
+          </CardHeader>
+          <CardContent className="capitalize">{event.data.visibility}</CardContent>
+        </Card>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {event.data.status === "published" ? (
+          <>
+            <Link href={`/e/${event.data.slug}`} className={cn(buttonVariants())}>
+              View public website
+            </Link>
+            <Button variant="outline" onClick={() => unpublish.mutate()}>
+              Unpublish
+            </Button>
+          </>
+        ) : (
+          <Button onClick={() => publish.mutate()} disabled={publish.isPending}>
+            Publish website
+          </Button>
+        )}
+        <Link href={`/events/${event.data.id}/microsite`} className={cn(buttonVariants({ variant: "outline" }))}>
+          Edit microsite
+        </Link>
+      </div>
+    </div>
   );
 }

@@ -80,6 +80,8 @@ Detailed tasks: [PHASE_1.md](PHASE_1.md)
 
 ## Phase 2 — Event management
 
+Status: implemented.
+
 Scope:
 
 - Planner event list and creation wizard

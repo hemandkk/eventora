@@ -13,6 +13,7 @@ from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.events.router import router as events_router
 from app.modules.invitations.router import router as invitations_router
+from app.modules.microsites.router import router as microsites_router
 from app.modules.organizations.router import router as organizations_router
 from app.modules.platform.router import router as platform_router
 from app.modules.users.router import router as users_router
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
     app.include_router(platform_router, prefix=prefix)
     app.include_router(organizations_router, prefix=prefix)
     app.include_router(events_router, prefix=prefix)
+    app.include_router(microsites_router, prefix=prefix)
     app.include_router(invitations_router, prefix=prefix)
     app.include_router(audit_router, prefix=prefix)
 

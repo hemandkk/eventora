@@ -6,11 +6,13 @@ Eventora lets a central company manage multiple event planning organizations. Ea
 
 Phase 1 is implemented: authentication, organizations, RBAC, workspaces, Super Admin planner management, and planner dashboards.
 
+Phase 2 is implemented: event creation wizard, settings, branding, microsite themes and builder, public event websites, and SEO metadata.
+
 ## Status
 
 - Architecture: approved
-- Current phase: Phase 1 foundation implemented
-- Next: Phase 2 event creation and microsites, after Phase 1 review
+- Current phase: Phase 2 event management implemented
+- Next: Phase 3 registration and attendees, after Phase 2 review
 
 ## Local development
 
@@ -36,7 +38,7 @@ cd backend
 TEST_DATABASE_URL=postgresql+psycopg://eventora:eventora@localhost:5433/eventora_test uv run pytest
 ```
 
-The test database must exist. `docker-compose.yml` starts the application stack. Object storage is deferred until a reachable MinIO image is available; Phase 1 does not upload files.
+The test database must exist. `docker-compose.yml` starts the application stack. Object storage is deferred until a reachable MinIO image is available; branding currently stores logo and banner URLs.
 
 ## Documentation
 
@@ -48,6 +50,7 @@ The test database must exist. `docker-compose.yml` starts the application stack.
 | [documentation/API_DOCUMENTATION.md](documentation/API_DOCUMENTATION.md)     | API module breakdown and conventions             |
 | [documentation/DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phased delivery plan                             |
 | [documentation/PHASE_1.md](documentation/PHASE_1.md)                         | Phase 1 task breakdown                           |
+| [documentation/PHASE_2.md](documentation/PHASE_2.md)                         | Phase 2 implementation notes                     |
 | [documentation/CODING_STANDARDS.md](documentation/CODING_STANDARDS.md)       | Engineering standards                            |
 | [documentation/PROGRESS.md](documentation/PROGRESS.md)                       | Development progress checklist                   |
 | [CHANGELOG.md](CHANGELOG.md)                                                 | Change history                                   |

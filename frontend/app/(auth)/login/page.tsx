@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoginForm } from "@/components/auth-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, ApiError } from "@/lib/api";
 import type { User, Workspace } from "@/lib/types";
 
@@ -47,21 +46,32 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Sign in to Eventora</CardTitle>
-          <CardDescription>Use your workspace account to continue.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <LoginForm onSubmit={onSubmit} error={error} pending={pending} />
-          <p className="text-sm text-muted-foreground">
-            <Link href="/forgot-password" className="underline">
-              Forgot password?
-            </Link>
+    <div className="grid min-h-screen lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="relative hidden overflow-hidden bg-sidebar px-12 py-16 text-sidebar-foreground lg:flex lg:flex-col lg:justify-between">
+        <div>
+          <p className="text-xs uppercase tracking-[0.32em] text-sidebar-primary">Eventora</p>
+          <h1 className="mt-6 max-w-lg font-heading text-5xl leading-tight">Host every event as its own world.</h1>
+          <p className="mt-5 max-w-md text-base text-sidebar-foreground/75">
+            Planners create branded event websites, invite teams, and keep each tenant isolated from the first sign-in.
           </p>
-        </CardContent>
-      </Card>
+        </div>
+        <p className="text-sm text-sidebar-foreground/60">Cookie sessions · Workspace switching · Event microsites</p>
+      </section>
+      <section className="flex items-center justify-center p-6">
+        <div className="w-full max-w-md rounded-3xl border bg-card p-8 shadow-sm">
+          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Welcome back</p>
+          <h2 className="mt-2 font-heading text-3xl">Sign in to Eventora</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Use your workspace account to continue.</p>
+          <div className="mt-8 space-y-4">
+            <LoginForm onSubmit={onSubmit} error={error} pending={pending} />
+            <p className="text-sm text-muted-foreground">
+              <Link href="/forgot-password" className="underline">
+                Forgot password?
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

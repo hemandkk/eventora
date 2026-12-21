@@ -11,7 +11,6 @@ type Dashboard = {
   suspended_planners: number;
   total_events: number;
   total_users: number;
-  notes: Record<string, string>;
 };
 
 export default function PlatformDashboardPage() {
@@ -42,21 +41,21 @@ export default function PlatformDashboardPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Platform dashboard</h1>
+    <div className="space-y-8">
+      <div>
+        <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Platform</p>
+        <h1 className="mt-2 font-heading text-4xl">Dashboard</h1>
+      </div>
       <div className="grid gap-4 md:grid-cols-3">
         {cards.map(([label, value]) => (
           <Card key={label}>
             <CardHeader>
               <CardTitle className="text-sm text-muted-foreground">{label}</CardTitle>
             </CardHeader>
-            <CardContent className="text-3xl font-semibold">{value}</CardContent>
+            <CardContent className="font-heading text-4xl">{value}</CardContent>
           </Card>
         ))}
       </div>
-      <p className="text-sm text-muted-foreground">
-        Registration and revenue metrics become available in later phases.
-      </p>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 # Eventora API Documentation
 
-Status: Phase 1 endpoints implemented  
-Version: 1.1  
-Date: 2026-12-20
+Status: Phase 2 endpoints implemented  
+Version: 1.2  
+Date: 2026-12-21
 
-This document defines API conventions, the module breakdown, and the Phase 1 routes that exist today. Later modules are added here as they are implemented.
+This document defines API conventions, the module breakdown, and the Phase 1 and Phase 2 routes that exist today. Later modules are added here as they are implemented.
 
 ## Conventions
 
@@ -115,7 +115,7 @@ Frontend permission checks never replace these rules.
 - Notifications and campaigns
 - Tasks, finance, reports, AI, subscriptions
 
-## Implemented Phase 1 endpoints
+## Implemented Phase 1 and Phase 2 endpoints
 
 These routes exist and are covered by the OpenAPI schema at `/docs`.
 
@@ -163,14 +163,34 @@ Organizations:
 - `POST /api/v1/organizations/{org_id}/members/{user_id}/roles`
 - `GET /api/v1/organizations/{org_id}/audit-logs`
 
-Events foundation:
+Events:
 
 - `GET /api/v1/organizations/{org_id}/events`
 - `POST /api/v1/organizations/{org_id}/events`
 - `GET /api/v1/events/{event_id}`
+- `PATCH /api/v1/events/{event_id}`
+- `GET /api/v1/events/{event_id}/settings`
+- `PATCH /api/v1/events/{event_id}/settings`
+- `GET /api/v1/events/{event_id}/branding`
+- `PATCH /api/v1/events/{event_id}/branding`
+- `POST /api/v1/events/{event_id}/publish`
+- `POST /api/v1/events/{event_id}/unpublish`
 - `GET /api/v1/events/{event_id}/members`
 - `POST /api/v1/events/{event_id}/members`
 - `POST /api/v1/events/{event_id}/members/{user_id}/roles`
+
+Microsites:
+
+- `GET /api/v1/microsite-themes`
+- `GET /api/v1/events/{event_id}/microsite`
+- `POST /api/v1/events/{event_id}/microsite/pages`
+- `PATCH /api/v1/events/{event_id}/microsite/pages/{page_id}`
+- `PUT /api/v1/events/{event_id}/microsite/pages/{page_id}/sections`
+- `GET /api/v1/public/events/{slug}`
+- `GET /api/v1/public/events/{slug}/pages/{page_slug}`
+- `GET /api/v1/public/sitemap`
+
+Event creation accepts wizard fields including `slug`, `theme_code`, optional `admin_email`, venue, location, visibility, and contact details. Publishing sets status to `published` and makes a private event public. Public microsite reads return published `public` or `unlisted` events only. Draft, unpublished, and private events return 404.
 
 Users and invitations:
 
