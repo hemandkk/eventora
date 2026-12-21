@@ -1,3 +1,36 @@
+#What persists
+
+Postgres is Compose service eventora-postgres-1 on port 5432, with data in the named volume postgres_data. Stopping containers, restarting the machine, or shutting down Docker keeps that data as long as the volume is not deleted.
+
+That volume currently holds:
+
+Schema through Phase 3 (d4b9e2f13c58)
+Super Admin admin@eventora.com
+Planner asha@northstar.example.com
+Harbor Leadership Forum and the registrations/attendees from verification
+Migration vs seed
+
+alembic upgrade head only applies schema changes. It does not create users.
+
+Users and demo data are not recreated by migration. The API seed on startup only ensures permissions, roles, microsite themes, and the Super Admin if missing. Planner accounts, events, and attendees stay in Postgres.
+
+Tomorrow
+
+Start the stack, then the API and frontend:
+
+docker compose up postgres redis -d
+cd backend && uv run uvicorn app.main:app --reload
+cd frontend && npm run dev
+Run uv run alembic upgrade head only if a new migration was added. If the DB is already at head, Alembic does nothing.
+
+Log in again. Redis has no persistent volume in Compose, so old sessions may be gone after Redis restarts. Accounts remain.
+
+Do not
+
+Run docker compose down -v — that deletes postgres_data
+Re-run tests against port 5432 — tests use 5433 and wipe that test database
+If Postgres is stopped tomorrow, start it; do not recreate the database unless you want a blank slate.
+
 # Eventora
 
 Multi-tenant SaaS event management and operations platform.
