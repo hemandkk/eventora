@@ -1,4 +1,4 @@
-#What persists
+# What persists
 
 Postgres is Compose service eventora-postgres-1 on port 5432, with data in the named volume postgres_data. Stopping containers, restarting the machine, or shutting down Docker keeps that data as long as the volume is not deleted.
 
