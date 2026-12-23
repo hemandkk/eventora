@@ -1,3 +1,11 @@
+from app.models.access import (  # noqa: F401
+    AccessCounter,
+    AccessEntitlement,
+    AccessPoint,
+    AccessReversal,
+    AccessRule,
+    ScannerDevice,
+)
 from app.models.entities import (  # noqa: F401
     AuditLog,
     EmailToken,

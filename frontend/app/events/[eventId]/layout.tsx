@@ -29,6 +29,8 @@ function EventShell({ children }: { children: React.ReactNode }) {
         { href: `${base}/desk`, label: "On-site desk" },
         { href: `${base}/check-in`, label: "Check-in" },
         { href: `${base}/live`, label: "Live dashboard" },
+        { href: `${base}/access`, label: "Access & meals" },
+        { href: `${base}/scanners`, label: "Scanners" },
         { href: `${base}/badge-designer`, label: "Badge designer" },
         { href: `${base}/team`, label: "Team" },
       ]}

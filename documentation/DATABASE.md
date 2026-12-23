@@ -1,10 +1,10 @@
 # Eventora Database Design
 
-Status: Phase 5 schema implemented  
-Version: 1.5  
+Status: Phase 6 schema implemented  
+Version: 1.6  
 Date: 2026-12-23
 
-PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Phase 3 attendee, registration, form, package, and import tables are created by migration `d4b9e2f13c58_phase3_registration`. Phase 4 payment, ticket, credential, confirmation, and delivery tables are created by migration `1375c7c2ae5e_phase4_payments_tickets`; all carry `organization_id` and `event_id` with forced row-level security. Raw QR tokens are not stored. Phase 5 check-in, badge, and photo tables are created by migration `333dec39bb45_phase5_onsite`, with the same tenant columns and forced row-level security. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
+PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Phase 3 attendee, registration, form, package, and import tables are created by migration `d4b9e2f13c58_phase3_registration`. Phase 4 payment, ticket, credential, confirmation, and delivery tables are created by migration `1375c7c2ae5e_phase4_payments_tickets`; all carry `organization_id` and `event_id` with forced row-level security. Raw QR tokens are not stored. Phase 5 check-in, badge, and photo tables are created by migration `333dec39bb45_phase5_onsite`, with the same tenant columns and forced row-level security. Phase 6 access, counter, entitlement, reversal, and scanner tables are created by migration `24bc305a4563_phase6_access`, again with tenant columns and forced row-level security. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
 
 ## 1. Design principles
 
@@ -166,7 +166,6 @@ Planner tenants.
 - `action`, `resource_type`, `resource_id`
 - `ip_address`, `user_agent`, `metadata` JSONB, `created_at`
 - Append-only
-- Phase 5 creates this table with `station`, `method`, and `staff_user_id`; access point, counter, and device columns arrive with Phase 6
 
 ## 5. SaaS billing
 
@@ -444,13 +443,14 @@ Booking transaction, not a person.
 
 ### access_points
 
-- `id`, `event_id`, `name`, `type`, `location`
-- `valid_from`, `valid_to`, `start_time`, `end_time`
-- `capacity`, `scan_limit`, `status`
+- `id`, `event_id`, `name`, `kind`, `location`
+- `opens_at`, `closes_at`, `capacity` (total uses), `status`
+- Unique: `(event_id, name)`
 
 ### access_rules
 
-- Package, category, time, and extra eligibility rules
+- `access_point_id`, `package_id`, `uses`
+- Unique: `(access_point_id, package_id)`
 
 ### access_counters
 
@@ -458,30 +458,33 @@ Booking transaction, not a person.
 
 ### access_entitlements
 
-- `id`, `event_id`, `attendee_id`, `access_point_id`
-- `ticket_id`, `remaining_uses`, `valid_from`, `valid_to`, `status`
-- Row-level locking target during scans
+- `access_point_id`, `participant_id`, `attendee_id`, `used`
+- `override_uses` (replaces the package rule; 0 blocks), `override_reason`
+- Unique: `(access_point_id, participant_id)`
+- Created on first use; row-level locking target during scans
+
+### access_reversals
+
+- `scan_id` (unique), `reversed_by`, `reason`
 
 ### scanner_devices
 
-- `id`, `event_id`, `name`, `device_key_hash`, `status`, `last_seen_at`
-
-### scanner_assignments
-
-- Device to event, access point, counter, and staff
+- `name`, `access_point_id` (null is the main entrance), `counter_id`, `status`
+- `pairing_code_hash`, `pairing_expires_at`, `token_hash`, `token_expires_at`
+- `enrolled_by`, `last_seen_at`
 
 ### access_scans
 
 - `id`, `event_id`, `attendee_id`, `ticket_id`
-- `access_point_id`, `counter_id`, `device_id`, `staff_user_id`
-- `result`, `denial_reason`, `idempotency_key`, `scanned_at`
+- `access_point_id`, `counter_id`, `device_id`, `staff_user_id`, `station`, `method`
+- `result`, `denial_reason`, `idempotency_key`, `scanned_at`, `captured_at` (offline capture time)
 - Unique: `(event_id, idempotency_key)`
 - Indexes: `(event_id, access_point_id, scanned_at)`, `(event_id, attendee_id)`
 - Append-only
 
-### meal_types, meal_sessions
+### meals
 
-- Meal sessions map to access points so meal scans use the same engine
+- A meal sitting is an access point of kind `meal`; there are no separate meal tables
 
 ## 13. Program, media, and operations
 

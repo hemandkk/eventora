@@ -86,6 +86,7 @@ ORGANIZATION_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
     "planner_owner": "*",
     "planner_admin": [
         "registration.spot", "access.scan", "badge.print", "badge.design", "access.undo", "access.report",
+        "access.configure",
         "organization.view",
         "organization.update",
         "organization.members.view",
@@ -193,7 +194,9 @@ EVENT_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
     "finance_manager": ["payment.collect", "event.view", "payment.view", "payment.verify", "payment.refund", "payment.configure"],
     "checkin_manager": ["registration.spot", "badge.print", "access.undo", "event.view", "access.scan", "access.report", "attendee.view"],
     "counter_staff": ["registration.spot", "badge.print", "payment.collect", "event.view", "access.scan"],
-    "meal_manager": ["event.view", "access.scan", "access.report"],
+    "meal_manager": [
+        "event.view", "access.scan", "access.report", "access.configure", "access.undo"
+    ],
     "speaker_manager": ["event.view"],
     "sponsor_manager": ["event.view"],
     "marketing_manager": ["event.view", "microsite.view", "microsite.manage"],

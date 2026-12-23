@@ -9,6 +9,8 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.exceptions import AppError, app_error_handler, unhandled_error_handler
 from app.core.logging import configure_logging
+from app.modules.access_control.router import router as access_router
+from app.modules.access_control.router import scanner_router
 from app.modules.attendees.router import router as attendees_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
@@ -65,6 +67,8 @@ def create_app() -> FastAPI:
     app.include_router(payments_router, prefix=prefix)
     app.include_router(tickets_router, prefix=prefix)
     app.include_router(onsite_router, prefix=prefix)
+    app.include_router(access_router, prefix=prefix)
+    app.include_router(scanner_router, prefix=prefix)
     app.include_router(invitations_router, prefix=prefix)
     app.include_router(audit_router, prefix=prefix)
 

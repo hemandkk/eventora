@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
+import { AccessLive } from "@/components/access-live";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
@@ -110,6 +111,7 @@ export default function LiveDashboardPage() {
           </div>
         ))}
       </section>
+      <AccessLive eventId={params.eventId} />
     </div>
   );
 }

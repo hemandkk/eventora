@@ -275,16 +275,29 @@ def spot_register(
 # Check-in
 
 
-def _resolve(db: Session, event: Event, code: str) -> tuple[Ticket | None, str, bool]:
+def card_token(event: Event, uid: str) -> str:
+    """What is hashed for an RFID card, so one card can be reused across events."""
+    return f"rfid:{event.id}:{uid}"
+
+
+def resolve(db: Session, event: Event, code: str) -> tuple[Ticket | None, str, bool]:
     """Return the ticket, how it was identified, and whether that credential still works."""
+    code = code.strip()
+    uid = "".join(char for char in code.upper() if char.isalnum())
     credential = db.scalar(
         select(AttendeeCredential).where(
             AttendeeCredential.event_id == event.id,
-            AttendeeCredential.token_hash == hash_token(code),
+            AttendeeCredential.token_hash.in_(
+                [hash_token(code), hash_token(card_token(event, uid))]
+            ),
         )
     )
     if credential:
-        return db.get(Ticket, credential.ticket_id), "qr", credential.status == "active"
+        return (
+            db.get(Ticket, credential.ticket_id),
+            credential.credential_type,
+            credential.status == "active",
+        )
     ticket = db.scalar(
         select(Ticket).where(Ticket.event_id == event.id, Ticket.ticket_code == code.upper())
     )
@@ -334,9 +347,18 @@ def serialize_scan(db: Session, scan: AccessScan) -> dict:
     }
 
 
-def scan(db: Session, event: Event, code: str, station: str, key: str, actor: User) -> dict:
-    code = code.strip()
-    ticket, method, usable = _resolve(db, event, code)
+def scan(
+    db: Session,
+    event: Event,
+    code: str,
+    station: str,
+    key: str,
+    *,
+    staff_user_id: uuid.UUID,
+    device_id: uuid.UUID | None = None,
+) -> dict:
+    """Main-entrance check-in."""
+    ticket, method, usable = resolve(db, event, code)
     if ticket:
         # Serialise every scan of this person; concurrent counters wait here.
         db.execute(
@@ -352,7 +374,8 @@ def scan(db: Session, event: Event, code: str, station: str, key: str, actor: Us
     )
     if earlier:
         # A retry after a lost response gets the original answer, never a second entry.
-        if earlier.ticket_id != (ticket.id if ticket else None):
+        same_ticket = earlier.ticket_id == (ticket.id if ticket else None)
+        if not same_ticket or earlier.access_point_id is not None:
             raise ConflictError("This scan key was already used for another code")
         return serialize_scan(db, earlier)
 
@@ -365,7 +388,8 @@ def scan(db: Session, event: Event, code: str, station: str, key: str, actor: Us
         **_tenant(event),
         attendee_id=ticket.attendee_id if ticket else None,
         ticket_id=ticket.id if ticket else None,
-        staff_user_id=actor.id,
+        staff_user_id=staff_user_id,
+        device_id=device_id,
         station=station,
         method=method,
         result=result,
@@ -384,7 +408,7 @@ def scan(db: Session, event: Event, code: str, station: str, key: str, actor: Us
                 ticket_id=ticket.id,
                 scan_id=record.id,
                 station=station,
-                checked_in_by=actor.id,
+                checked_in_by=staff_user_id,
                 checked_in_at=now,
             )
         )
@@ -451,7 +475,7 @@ def dashboard(db: Session, event: Event, *, include_money: bool) -> dict:
     results = dict(
         db.execute(
             select(AccessScan.result, func.count())
-            .where(AccessScan.event_id == event.id)
+            .where(AccessScan.event_id == event.id, AccessScan.access_point_id.is_(None))
             .group_by(AccessScan.result)
         ).all()
     )
@@ -466,7 +490,7 @@ def dashboard(db: Session, event: Event, *, include_money: bool) -> dict:
     ]
     recent = db.scalars(
         select(AccessScan)
-        .where(AccessScan.event_id == event.id)
+        .where(AccessScan.event_id == event.id, AccessScan.access_point_id.is_(None))
         .order_by(AccessScan.scanned_at.desc())
         .limit(15)
     )
@@ -514,7 +538,10 @@ def dashboard(db: Session, event: Event, *, include_money: bool) -> dict:
                 Registration.status != "cancelled",
             )
         ),
-        "denied": sum(count for result, count in results.items() if result != "granted"),
+        "denied": sum(
+            count for result, count in results.items()
+            if result not in {"granted", "not_verified"}
+        ),
         "packages": packages,
         "stations": stations,
         "recent": [serialize_scan(db, item) for item in recent],

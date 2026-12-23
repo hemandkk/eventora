@@ -4,9 +4,9 @@ Last updated: 2026-12-23
 
 ## Current status
 
-- Phase: 5 — On-site operations implemented
-- Application code: Phases 1 to 5 complete
-- Next action: review Phase 5, try camera scanning and badge printing on venue hardware, then start Phase 6
+- Phase: 6 — Access and meals implemented
+- Application code: Phases 1 to 6 complete
+- Next action: review Phase 6, try scanning, RFID, and badge printing on venue hardware, then start Phase 7
 
 ## Phase 0 — Architecture and documentation
 
@@ -82,11 +82,13 @@ Last updated: 2026-12-23
 
 ## Phase 6 — Access and meals
 
-- [ ] Access points and shared entitlements
-- [ ] Multi-counter meals
-- [ ] RFID
-- [ ] Live counts
-- [ ] Offline foundation
+- [x] Access points and shared entitlements
+- [x] Multi-counter meals
+- [x] RFID
+- [x] Live counts
+- [x] Offline foundation
+- [x] Tests: TC-012, TC-013, concurrent counters, scanner devices, tenant isolation
+- [ ] RFID readers and scanner phones verified on hardware
 
 ## Phase 7 — Program, media, and engagement
 

@@ -1,10 +1,10 @@
 # Eventora API Documentation
 
-Status: Phase 5 endpoints implemented  
-Version: 1.5  
+Status: Phase 6 endpoints implemented  
+Version: 1.6  
 Date: 2026-12-23
 
-This document defines API conventions, the module breakdown, and the Phase 1 through Phase 5 routes that exist today. Later modules are added here as they are implemented.
+This document defines API conventions, the module breakdown, and the Phase 1 through Phase 6 routes that exist today. Later modules are added here as they are implemented.
 
 ## Conventions
 
@@ -139,16 +139,31 @@ Under `/api/v1/events/{eventId}`:
 
 ### Access control
 
-- `/api/v1/events/{eventId}/access-points`
-- `/api/v1/events/{eventId}/counters`
-- `/api/v1/events/{eventId}/credentials`
-- `/api/v1/events/{eventId}/scans`
-- `/api/v1/events/{eventId}/devices`
-- Scanner runtime under `/api/v1/scanner`
+Under `/api/v1/events/{eventId}`:
 
-### Meals, program, media, operations
+| Route | Permission |
+| --- | --- |
+| `GET /access-points` | `access.scan` |
+| `POST /access-points`, `PUT /access-points/{id}` | `access.configure` |
+| `POST /access-points/{id}/counters`, `PUT /access-points/{id}/counters/{counterId}` | `access.configure` |
+| `PUT /access-points/{id}/overrides` | `access.configure` |
+| `POST /access-points/{id}/scan`, `POST /access-scans/unverified` | `access.scan` |
+| `POST /access-scans/{id}/reverse` | `access.undo` |
+| `GET /access-live` | `access.report` |
+| `PUT /tickets/{ticketId}/card` | `registration.spot` |
+| `GET\|POST /scanners`, `POST /scanners/{id}/code\|revoke` | `access.configure` |
 
-- Meals, speakers, sessions, sponsors, exhibitors
+Scanner runtime under `/api/v1/scanner`. These use a device bearer token, not the session cookie:
+
+- `POST /pair` exchanges a pairing code for a token (10 attempts per minute per address)
+- `GET /me`, `POST /scan`, `POST /unverified`
+- `GET /attendees/{attendeeId}/photo`, only for people that device has scanned
+
+Scan routes take `code` and `idempotency_key` and answer 200 for denied scans too; read `result`.
+
+### Program, media, operations
+
+- Speakers, sessions, sponsors, exhibitors
 - Photos and face-match
 - Notifications and campaigns
 - Tasks, finance, reports, AI, subscriptions

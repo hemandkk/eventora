@@ -129,7 +129,8 @@ def test_concurrent_scans_grant_one_entry(client: TestClient) -> None:
             set_rls_bypass(db, True)
             actor = db.scalar(select(User).where(User.email == "p5-race@example.com"))
             result = onsite.scan(
-                db, db.get(Event, event["id"]), token, f"Gate {index}", f"race-{index:04}", actor
+                db, db.get(Event, event["id"]), token, f"Gate {index}", f"race-{index:04}",
+                staff_user_id=actor.id,
             )
             db.commit()
             return result["result"]

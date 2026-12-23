@@ -31,7 +31,15 @@ export type CounterRegistration = {
 
 export type ScanResult = {
   id: string;
-  result: "granted" | "already_used" | "revoked" | "not_eligible" | "invalid";
+  result:
+    | "granted"
+    | "already_used"
+    | "revoked"
+    | "not_eligible"
+    | "invalid"
+    | "outside_time"
+    | "capacity_full"
+    | "not_verified";
   denial_reason: string | null;
   station: string;
   scanned_at: string;
@@ -42,6 +50,10 @@ export type ScanResult = {
   ticket_code: string | null;
   checked_in_at: string | null;
   has_photo: boolean;
+  // Only present for scans at an access point.
+  access_point_name?: string | null;
+  remaining_uses?: number | null;
+  reversed?: boolean;
 };
 
 export const RESULT_LABELS: Record<ScanResult["result"], string> = {
@@ -50,6 +62,9 @@ export const RESULT_LABELS: Record<ScanResult["result"], string> = {
   revoked: "Ticket revoked",
   not_eligible: "Not eligible",
   invalid: "Invalid ticket",
+  outside_time: "Outside allowed time",
+  capacity_full: "Limit reached",
+  not_verified: "Not verified (offline)",
 };
 
 /** Only a real 403 means "no access"; anything else is a failed request. */

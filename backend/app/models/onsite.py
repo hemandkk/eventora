@@ -39,6 +39,18 @@ class AccessScan(UUIDPrimaryKeyMixin, TimestampMixin, TenantMixin, Base):
     denial_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
     idempotency_key: Mapped[str] = mapped_column(String(120))
     scanned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # All null for main-entrance check-in done by signed-in staff.
+    access_point_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("access_points.id"), nullable=True, index=True
+    )
+    counter_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("access_counters.id"), nullable=True
+    )
+    device_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("scanner_devices.id"), nullable=True, index=True
+    )
+    # Set when the code was read without a connection and reported later.
+    captured_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class CheckIn(UUIDPrimaryKeyMixin, TimestampMixin, TenantMixin, Base):

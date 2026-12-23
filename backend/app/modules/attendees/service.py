@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import AppError, NotFoundError
 from app.core.security import utcnow
 from app.models import (
+    AccessEntitlement,
     Attendee,
     AttendeeConsent,
     AttendeeCredential,
@@ -376,7 +377,7 @@ def merge_attendees(
     }
     if source.id in photos and target.id not in photos:
         photos[source.id].attendee_id = target.id
-    for model in (Ticket, AttendeeCredential, CheckIn, PrintedBadge):
+    for model in (Ticket, AttendeeCredential, CheckIn, PrintedBadge, AccessEntitlement):
         for item in db.scalars(select(model).where(model.attendee_id == source.id)):
             item.attendee_id = target.id
     for note in db.scalars(select(AttendeeNote).where(AttendeeNote.attendee_id == source.id)):

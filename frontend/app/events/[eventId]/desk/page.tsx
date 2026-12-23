@@ -111,6 +111,27 @@ function Person({
             />
           </label>
         ) : null}
+        {person.ticket_id && permissions.photo ? (
+          <Button
+            variant="ghost"
+            disabled={act.isPending}
+            onClick={() => {
+              // A USB card reader types the number and presses Enter in this prompt.
+              const uid = window.prompt("Tap the card on the reader, or type its number");
+              if (uid?.trim()) {
+                act.mutate(async () => {
+                  await api(`${base}/tickets/${person.ticket_id}/card`, {
+                    method: "PUT",
+                    body: JSON.stringify({ uid: uid.trim() }),
+                  });
+                  toast.success(`Card linked to ${person.name}`);
+                });
+              }
+            }}
+          >
+            Link RFID card
+          </Button>
+        ) : null}
         {person.ticket_id && permissions.print ? (
           <Button variant="outline" disabled={act.isPending} onClick={() => act.mutate(() => printBadges(eventId, [person.ticket_id!]))}>
             Print badge

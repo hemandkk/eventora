@@ -334,7 +334,8 @@ def _ticket_context(db: Session, event: Event, ticket: Ticket) -> tuple[dict[str
     }
     credential = db.scalar(
         select(AttendeeCredential).where(
-            AttendeeCredential.ticket_id == ticket.id, AttendeeCredential.status == "active"
+            AttendeeCredential.ticket_id == ticket.id, AttendeeCredential.status == "active",
+            AttendeeCredential.credential_type == "qr"
         )
     )
     if credential is None:

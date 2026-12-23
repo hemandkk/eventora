@@ -83,7 +83,12 @@ def scan(
 ) -> dict:
     event = _event(auth, event_id, "access.scan")
     return service.scan(
-        auth.db, event, payload.code, payload.station, payload.idempotency_key, auth.user
+        auth.db,
+        event,
+        payload.code,
+        payload.station,
+        payload.idempotency_key,
+        staff_user_id=auth.user_id,
     )
 
 
