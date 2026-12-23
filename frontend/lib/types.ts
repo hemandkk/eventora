@@ -252,6 +252,7 @@ export type PublicRegistrationOptions = {
 };
 
 export type PublicMicrosite = {
+  program?: import("@/lib/program").PublicProgram;
   event: {
     title: string;
     slug: string;

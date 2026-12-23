@@ -4,7 +4,7 @@ Postgres is Compose service eventora-postgres-1 on port 5432, with data in the n
 
 That volume currently holds:
 
-Schema through Phase 6 (24bc305a4563)
+Schema through Phase 7 (23fae9be295c)
 Super Admin admin@eventora.com
 Planner asha@northstar.example.com
 Harbor Leadership Forum and the registrations/attendees from verification
@@ -47,11 +47,13 @@ Phase 5 is implemented: on-site registration and payment, QR check-in, badge pri
 
 Phase 6 is implemented: access points and meals with shared entitlements, scanner devices, RFID cards, and live counts.
 
+Phase 7 is implemented: program, partners, photo gallery with opt-in face matching, certificates, and feedback.
+
 ## Status
 
 - Architecture: approved
-- Current phase: Phase 6 access and meals implemented
-- Next: Phase 7 program, media, and engagement, after Phase 6 review
+- Current phase: Phase 7 advanced event features implemented
+- Next: Phase 8 enterprise features, after Phase 7 review
 
 ## Local development
 
@@ -69,6 +71,12 @@ The development Super Admin is `admin@eventora.com` / `ChangeMeNow!23`, taken fr
 - Frontend: http://localhost:3000
 - API: http://localhost:8000
 - OpenAPI: http://localhost:8000/docs
+
+Face matching needs two model files, downloaded once:
+
+```bash
+cd backend && uv run python -m app.modules.program.fetch_models
+```
 
 Run backend tests:
 
@@ -94,6 +102,7 @@ The test database must exist. `docker-compose.yml` starts the application stack.
 | [documentation/PHASE_4.md](documentation/PHASE_4.md)                         | Phase 4 implementation notes                     |
 | [documentation/PHASE_5.md](documentation/PHASE_5.md)                         | Phase 5 implementation notes                     |
 | [documentation/PHASE_6.md](documentation/PHASE_6.md)                         | Phase 6 implementation notes                     |
+| [documentation/PHASE_7.md](documentation/PHASE_7.md)                         | Phase 7 implementation notes                     |
 | [documentation/CODING_STANDARDS.md](documentation/CODING_STANDARDS.md)       | Engineering standards                            |
 | [documentation/PROGRESS.md](documentation/PROGRESS.md)                       | Development progress checklist                   |
 | [CHANGELOG.md](CHANGELOG.md)                                                 | Change history                                   |

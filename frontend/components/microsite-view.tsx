@@ -1,3 +1,4 @@
+import { PROGRAM_SECTIONS, programContent } from "@/components/public-program";
 import type { EventBranding, MicrositeSection, PublicMicrosite } from "@/lib/types";
 
 function asString(value: unknown, fallback = ""): string {
@@ -21,10 +22,12 @@ function SectionBlock({
   section,
   branding,
   publicPath,
+  live,
 }: {
   section: MicrositeSection;
   branding: EventBranding;
   publicPath: string;
+  live: React.ReactNode;
 }) {
   const content = section.content ?? {};
   const title = asString(content.title, section.section_type);
@@ -76,7 +79,8 @@ function SectionBlock({
           <p>{asString(content.address)}</p>
         </div>
       ) : null}
-      {asItems(content.items).length ? (
+      {live}
+      {!live && asItems(content.items).length ? (
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {asItems(content.items).map((item, index) => (
             <article key={`${section.id}-${index}`} className="rounded-2xl border bg-white/50 p-5">
@@ -126,7 +130,17 @@ export function MicrositeView({ data }: { data: PublicMicrosite }) {
         </nav>
       </header>
       {page.sections.map((section) => (
-        <SectionBlock key={section.id} section={section} branding={branding} publicPath={data.event.public_path} />
+        <SectionBlock
+          key={section.id}
+          section={section}
+          branding={branding}
+          publicPath={data.event.public_path}
+          live={
+            PROGRAM_SECTIONS.includes(section.section_type)
+              ? programContent(section.section_type, data.program, event.slug, event.timezone)
+              : null
+          }
+        />
       ))}
     </div>
   );

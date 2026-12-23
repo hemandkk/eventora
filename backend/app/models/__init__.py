@@ -49,6 +49,22 @@ from app.models.payments import (  # noqa: F401
     TicketTemplateVersion,
     WebhookEvent,
 )
+from app.models.program import (  # noqa: F401
+    Certificate,
+    CertificateSettings,
+    EventPhoto,
+    Exhibitor,
+    ExhibitorStaff,
+    FaceMatch,
+    FaceProfile,
+    FeedbackForm,
+    FeedbackResponse,
+    PhotoAlbum,
+    ProgramSession,
+    SessionSpeaker,
+    Speaker,
+    Sponsor,
+)
 from app.models.registration import (  # noqa: F401
     Attendee,
     AttendeeConsent,

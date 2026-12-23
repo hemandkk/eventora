@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { AttendeeExperience } from "@/components/attendee-experience";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -266,6 +267,7 @@ export default function PublicRegistrationStatusPage() {
             </Button>
           </section>
         ) : null}
+        {data.status === "confirmed" ? <AttendeeExperience id={id} token={token} /> : null}
         <Button variant="ghost" onClick={() => run(() => load(token))} disabled={busy}>
           Refresh status
         </Button>

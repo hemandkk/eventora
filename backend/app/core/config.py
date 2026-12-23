@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_secret_key: str = "change-me-to-a-long-random-string"
     mfa_encryption_key: str = ""
+    # Relative to the backend directory; see app.modules.program.fetch_models.
+    face_model_dir: str = "models"
     database_url: str = "postgresql+psycopg://eventora:eventora@localhost:5432/eventora"
     test_database_url: str = "postgresql+psycopg://eventora:eventora@localhost:5433/eventora_test"
     redis_url: str = "redis://localhost:6379/0"

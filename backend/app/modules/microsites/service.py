@@ -17,6 +17,7 @@ from app.models import (
 from app.modules.audit.service import write_audit
 from app.modules.microsites.schemas import PageCreate, PageUpdate, SectionsReplace
 from app.modules.microsites.themes import GLOBAL_THEMES, SECTION_TYPES, default_section_content
+from app.modules.program import service as program
 
 
 def seed_themes(db: Session) -> dict[str, MicrositeTheme]:
@@ -324,6 +325,7 @@ def public_event_payload(db: Session, slug: str, page_slug: str = "home") -> dic
     )
     indexable = event.visibility == "public" and page.robots_index
     return {
+        "program": program.public_program(db, event),
         "event": {
             "title": event.title,
             "slug": event.slug,

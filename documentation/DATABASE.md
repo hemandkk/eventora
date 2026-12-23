@@ -1,10 +1,10 @@
 # Eventora Database Design
 
-Status: Phase 6 schema implemented  
-Version: 1.6  
+Status: Phase 7 schema implemented  
+Version: 1.7  
 Date: 2026-12-23
 
-PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Phase 3 attendee, registration, form, package, and import tables are created by migration `d4b9e2f13c58_phase3_registration`. Phase 4 payment, ticket, credential, confirmation, and delivery tables are created by migration `1375c7c2ae5e_phase4_payments_tickets`; all carry `organization_id` and `event_id` with forced row-level security. Raw QR tokens are not stored. Phase 5 check-in, badge, and photo tables are created by migration `333dec39bb45_phase5_onsite`, with the same tenant columns and forced row-level security. Phase 6 access, counter, entitlement, reversal, and scanner tables are created by migration `24bc305a4563_phase6_access`, again with tenant columns and forced row-level security. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
+PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Phase 3 attendee, registration, form, package, and import tables are created by migration `d4b9e2f13c58_phase3_registration`. Phase 4 payment, ticket, credential, confirmation, and delivery tables are created by migration `1375c7c2ae5e_phase4_payments_tickets`; all carry `organization_id` and `event_id` with forced row-level security. Raw QR tokens are not stored. Phase 5 check-in, badge, and photo tables are created by migration `333dec39bb45_phase5_onsite`, with the same tenant columns and forced row-level security. Phase 6 access, counter, entitlement, reversal, and scanner tables are created by migration `24bc305a4563_phase6_access`, again with tenant columns and forced row-level security. Phase 7 program, partner, gallery, face, certificate, and feedback tables are created by migration `23fae9be295c_phase7_program_media`, with the same tenant columns and forced row-level security. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
 
 ## 1. Design principles
 
@@ -488,11 +488,15 @@ Booking transaction, not a person.
 
 ## 13. Program, media, and operations
 
-Program: `speakers`, `sessions`, `session_speakers`, `sponsors`, `partners`, `exhibitors`, `exhibitor_staff`
+Program: `speakers`, `program_sessions` (optional `access_point_id` for attendance), `session_speakers`, `sponsors` (`kind` sponsor or partner), `exhibitors` (`booth_code`, `visits`, `staff_limit`), `exhibitor_staff` (by participant)
 
-Media and privacy: `photo_albums`, `event_photos`, `photographers`, `photo_faces`, `face_match_requests`, `biometric_artifacts`
+Media: `photo_albums` (`visibility`, `allow_download`, `videos`), `event_photos` (re-encoded image and thumbnail, EXIF removed)
 
-Operations: `notification_templates`, `notification_logs`, `unsubscribe_preferences`, `tasks`, `task_comments`, `vendors`, `expenses`, `budgets`, `feedback_forms`, `feedback_responses`, `certificates`, `ai_providers`, `ai_usage_logs`, `ai_prompt_templates`
+Privacy: `face_profiles` (encrypted template of a consenting attendee, `expires_at`), `face_matches`; consent history is in `attendee_consents` with type `biometric`
+
+Engagement: `certificate_settings`, `certificates` (one per participant, unique `serial`), `feedback_forms`, `feedback_responses` (one per form and participant)
+
+Operations: `notification_templates`, `notification_logs`, `unsubscribe_preferences`, `tasks`, `task_comments`, `vendors`, `expenses`, `budgets`, `ai_providers`, `ai_usage_logs`, `ai_prompt_templates`
 
 Biometric tables are private, consent-gated, and deleted according to retention policy.
 

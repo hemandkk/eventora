@@ -55,6 +55,21 @@ PERMISSIONS: list[tuple[str, str, str]] = [
     ("badge.design", "Design attendee badges", "badge"),
     ("access.configure", "Configure access points", "access"),
     ("access.report", "View access reports", "access"),
+    ("program.manage", "Manage speakers and schedule", "program"),
+    ("partner.manage", "Manage sponsors and exhibitors", "partner"),
+    ("photo.upload", "Upload event photos", "photo"),
+    ("photo.manage", "Manage albums and face matching", "photo"),
+    ("feedback.manage", "Manage feedback forms", "engagement"),
+    ("certificate.manage", "Manage certificates", "engagement"),
+]
+
+ENGAGEMENT_PERMISSIONS = [
+    "program.manage",
+    "partner.manage",
+    "photo.upload",
+    "photo.manage",
+    "feedback.manage",
+    "certificate.manage",
 ]
 
 PLATFORM_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
@@ -87,6 +102,7 @@ ORGANIZATION_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
     "planner_admin": [
         "registration.spot", "access.scan", "badge.print", "badge.design", "access.undo", "access.report",
         "access.configure",
+        *ENGAGEMENT_PERMISSIONS,
         "organization.view",
         "organization.update",
         "organization.members.view",
@@ -171,6 +187,7 @@ EVENT_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
         "ticket.design",
         "access.configure",
         "access.report",
+        *ENGAGEMENT_PERMISSIONS,
     ],
     "registration_manager": [
         "registration.spot", "access.scan", "badge.print", "badge.design", "access.report",
@@ -197,11 +214,11 @@ EVENT_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
     "meal_manager": [
         "event.view", "access.scan", "access.report", "access.configure", "access.undo"
     ],
-    "speaker_manager": ["event.view"],
-    "sponsor_manager": ["event.view"],
-    "marketing_manager": ["event.view", "microsite.view", "microsite.manage"],
-    "photographer": ["event.view"],
-    "media_manager": ["event.view"],
+    "speaker_manager": ["event.view", "program.manage"],
+    "sponsor_manager": ["event.view", "partner.manage"],
+    "marketing_manager": ["event.view", "microsite.view", "microsite.manage", "feedback.manage"],
+    "photographer": ["event.view", "photo.upload"],
+    "media_manager": ["event.view", "photo.upload", "photo.manage"],
     "report_viewer": ["event.view", "access.report"],
 }
 

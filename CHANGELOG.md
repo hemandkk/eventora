@@ -18,6 +18,7 @@ All notable changes to Eventora are recorded in this file.
 - Phase 4 payments and tickets: payment setup, Razorpay and offline methods, verification, refunds, reconciliation, QR tickets, ticket and confirmation designers, private registration page, and email delivery log. See `documentation/PHASE_4.md`.
 - Phase 5 on-site operations: desk registration with walk-in payment, attendee lookup, QR check-in with duplicate prevention, live dashboard, attendee photos, badge designer and printing. See `documentation/PHASE_5.md`.
 - Phase 6 access and meals: access points with shared per-person entitlements, counters, time windows and capacity, scanner device pairing, RFID cards, live access counts, scan reversal, and a log for offline scans. See `documentation/PHASE_6.md`.
+- Phase 7 advanced event features: speakers and schedule with attendance, sponsors, partners and exhibitors with booth passes and QR, photo gallery, consent-based face matching run locally, certificates with verification, and feedback. See `documentation/PHASE_7.md`.
 
 ### Changed
 

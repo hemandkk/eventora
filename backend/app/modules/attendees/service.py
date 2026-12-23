@@ -17,6 +17,7 @@ from app.models import (
     AttendeeProfile,
     CheckIn,
     Event,
+    FaceProfile,
     FormResponse,
     PrintedBadge,
     Registration,
@@ -380,6 +381,9 @@ def merge_attendees(
     for model in (Ticket, AttendeeCredential, CheckIn, PrintedBadge, AccessEntitlement):
         for item in db.scalars(select(model).where(model.attendee_id == source.id)):
             item.attendee_id = target.id
+    # Face data is never moved between records; the attendee can opt in again.
+    for profile in db.scalars(select(FaceProfile).where(FaceProfile.attendee_id == source.id)):
+        db.delete(profile)
     for note in db.scalars(select(AttendeeNote).where(AttendeeNote.attendee_id == source.id)):
         note.attendee_id = target.id
     for consent in db.scalars(select(AttendeeConsent).where(AttendeeConsent.attendee_id == source.id)):

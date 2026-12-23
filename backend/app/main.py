@@ -9,6 +9,7 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.exceptions import AppError, app_error_handler, unhandled_error_handler
 from app.core.logging import configure_logging
+from app.core.rls import set_rls_bypass
 from app.modules.access_control.router import router as access_router
 from app.modules.access_control.router import scanner_router
 from app.modules.attendees.router import router as attendees_router
@@ -22,6 +23,9 @@ from app.modules.onsite.router import router as onsite_router
 from app.modules.organizations.router import router as organizations_router
 from app.modules.payments.router import router as payments_router
 from app.modules.platform.router import router as platform_router
+from app.modules.program import faces
+from app.modules.program.public_router import router as public_program_router
+from app.modules.program.router import router as program_router
 from app.modules.registrations.router import router as registrations_router
 from app.modules.tickets.router import router as tickets_router
 from app.modules.users.router import router as users_router
@@ -69,6 +73,8 @@ def create_app() -> FastAPI:
     app.include_router(onsite_router, prefix=prefix)
     app.include_router(access_router, prefix=prefix)
     app.include_router(scanner_router, prefix=prefix)
+    app.include_router(program_router, prefix=prefix)
+    app.include_router(public_program_router, prefix=prefix)
     app.include_router(invitations_router, prefix=prefix)
     app.include_router(audit_router, prefix=prefix)
 
@@ -81,6 +87,10 @@ def create_app() -> FastAPI:
         db = SessionLocal()
         try:
             run_seed(db)
+            # Retention is also enforced whenever face data is used.
+            set_rls_bypass(db, True)
+            faces.purge_expired(db)
+            db.commit()
         finally:
             db.close()
 

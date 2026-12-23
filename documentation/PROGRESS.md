@@ -4,9 +4,9 @@ Last updated: 2026-12-23
 
 ## Current status
 
-- Phase: 6 — Access and meals implemented
-- Application code: Phases 1 to 6 complete
-- Next action: review Phase 6, try scanning, RFID, and badge printing on venue hardware, then start Phase 7
+- Phase: 7 — Advanced event features implemented
+- Application code: Phases 1 to 7 complete
+- Next action: review Phase 7, test face matching on real event photos, then start Phase 8
 
 ## Phase 0 — Architecture and documentation
 
@@ -92,11 +92,13 @@ Last updated: 2026-12-23
 
 ## Phase 7 — Program, media, and engagement
 
-- [ ] Speakers and schedules
-- [ ] Sponsors and exhibitors
-- [ ] Photo gallery
-- [ ] Consent-based face matching
-- [ ] Certificates and feedback
+- [x] Speakers and schedules
+- [x] Sponsors and exhibitors
+- [x] Photo gallery
+- [x] Consent-based face matching
+- [x] Certificates and feedback
+- [x] Tests: TC-018, permissions, tenant isolation
+- [ ] Face matching accuracy and privacy review on real event photos
 
 ## Phase 8 — Enterprise
 

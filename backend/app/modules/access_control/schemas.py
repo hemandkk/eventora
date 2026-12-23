@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
-Kind = Literal["entrance", "meal", "vip", "workshop", "exhibition", "restricted"]
+Kind = Literal["entrance", "meal", "vip", "workshop", "exhibition", "restricted", "session"]
 Status = Literal["active", "inactive"]
 
 

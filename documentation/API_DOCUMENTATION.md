@@ -1,10 +1,10 @@
 # Eventora API Documentation
 
-Status: Phase 6 endpoints implemented  
-Version: 1.6  
+Status: Phase 7 endpoints implemented  
+Version: 1.7  
 Date: 2026-12-23
 
-This document defines API conventions, the module breakdown, and the Phase 1 through Phase 6 routes that exist today. Later modules are added here as they are implemented.
+This document defines API conventions, the module breakdown, and the Phase 1 through Phase 7 routes that exist today. Later modules are added here as they are implemented.
 
 ## Conventions
 
@@ -161,10 +161,39 @@ Scanner runtime under `/api/v1/scanner`. These use a device bearer token, not th
 
 Scan routes take `code` and `idempotency_key` and answer 200 for denied scans too; read `result`.
 
-### Program, media, operations
+### Program, partners, media, engagement
 
-- Speakers, sessions, sponsors, exhibitors
-- Photos and face-match
+Under `/api/v1/events/{eventId}`:
+
+| Route | Permission |
+| --- | --- |
+| `GET /program`, `GET /partners`, `GET /images/{kind}/{id}` | `event.view` |
+| `POST\|PUT /speakers`, `POST\|PUT /sessions` | `program.manage` |
+| `POST\|PUT /sponsors`, `POST\|PUT /exhibitors`, `POST /exhibitors/{id}/passes`, `DELETE /exhibitor-passes/{id}` | `partner.manage` |
+| `DELETE /program-items/{kind}/{id}`, `PUT /images/{kind}/{id}` | the manage permission for that kind |
+| `GET /albums`, `GET /albums/{id}/photos`, `GET /photos/{id}` | `photo.upload` or `photo.manage` |
+| `POST /albums/{id}/photos` | `photo.upload` |
+| `DELETE /photos/{id}` | own photo, or `photo.manage` |
+| `POST\|PUT\|DELETE /albums`, `PUT /face-matching` | `photo.manage` |
+| `GET\|PUT /certificates` | `certificate.manage` |
+| `GET\|POST\|PUT\|DELETE /feedback-forms` | `feedback.manage` |
+
+Public, under `/api/v1/public`:
+
+- `GET /events/{slug}/images/{kind}/{id}`, `GET /events/{slug}/gallery`, `GET /events/{slug}/photos/{id}`
+- `POST /events/{slug}/booths/{code}/visit`
+- `GET /certificates/{code}`
+
+Attendee area, under `/api/v1/public/registrations/{id}` with `X-Registration-Token`:
+
+- `GET /experience`, `GET /photos/{photoId}`
+- `POST /face`, `DELETE /face/{participantId}`
+- `GET /certificates/{participantId}`, `POST /feedback/{formId}`
+
+The public event payload now includes `program` with the published entries.
+
+### Operations
+
 - Notifications and campaigns
 - Tasks, finance, reports, AI, subscriptions
 

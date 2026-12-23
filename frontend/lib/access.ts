@@ -18,6 +18,7 @@ export const KIND_LABELS: Record<string, string> = {
   entrance: "Entrance",
   vip: "VIP area",
   workshop: "Workshop",
+  session: "Session",
   exhibition: "Exhibition",
   restricted: "Restricted area",
 };
