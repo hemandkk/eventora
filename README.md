@@ -4,7 +4,7 @@ Postgres is Compose service eventora-postgres-1 on port 5432, with data in the n
 
 That volume currently holds:
 
-Schema through Phase 4 (1375c7c2ae5e)
+Schema through Phase 5 (333dec39bb45)
 Super Admin admin@eventora.com
 Planner asha@northstar.example.com
 Harbor Leadership Forum and the registrations/attendees from verification
@@ -43,11 +43,13 @@ Phase 2 is implemented: event creation wizard, settings, branding, microsite the
 
 Phase 4 is implemented: payments, refunds, QR tickets, ticket and confirmation designers, and email confirmation.
 
+Phase 5 is implemented: on-site registration and payment, QR check-in, badge printing, and a live check-in dashboard.
+
 ## Status
 
 - Architecture: approved
-- Current phase: Phase 4 payments and tickets implemented
-- Next: Phase 5 on-site registration, after Phase 4 review
+- Current phase: Phase 5 on-site operations implemented
+- Next: Phase 6 access and meals, after Phase 5 review
 
 ## Local development
 
@@ -88,6 +90,7 @@ The test database must exist. `docker-compose.yml` starts the application stack.
 | [documentation/PHASE_2.md](documentation/PHASE_2.md)                         | Phase 2 implementation notes                     |
 | [documentation/PHASE_3.md](documentation/PHASE_3.md)                         | Phase 3 implementation notes                     |
 | [documentation/PHASE_4.md](documentation/PHASE_4.md)                         | Phase 4 implementation notes                     |
+| [documentation/PHASE_5.md](documentation/PHASE_5.md)                         | Phase 5 implementation notes                     |
 | [documentation/CODING_STANDARDS.md](documentation/CODING_STANDARDS.md)       | Engineering standards                            |
 | [documentation/PROGRESS.md](documentation/PROGRESS.md)                       | Development progress checklist                   |
 | [CHANGELOG.md](CHANGELOG.md)                                                 | Change history                                   |

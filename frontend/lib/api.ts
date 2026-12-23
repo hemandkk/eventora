@@ -49,11 +49,16 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   return data as T;
 }
 
-export async function apiForm<T>(path: string, body: FormData, extraHeaders: Record<string, string> = {}): Promise<T> {
+export async function apiForm<T>(
+  path: string,
+  body: FormData,
+  extraHeaders: Record<string, string> = {},
+  method = "POST",
+): Promise<T> {
   const headers = new Headers(extraHeaders);
   headers.set("X-CSRF-Token", await ensureCsrf());
   const response = await fetch(`${API_URL}${path}`, {
-    method: "POST",
+    method,
     headers,
     body,
     credentials: "include",

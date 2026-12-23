@@ -40,7 +40,7 @@ export type TicketRow = {
 };
 
 export type LayoutElement = {
-  type: "text" | "qr" | "image" | "shape";
+  type: "text" | "qr" | "image" | "shape" | "photo";
   x: number;
   y: number;
   w: number;

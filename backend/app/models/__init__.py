@@ -20,6 +20,13 @@ from app.models.entities import (  # noqa: F401
     UserRoleAssignment,
     UserSession,
 )
+from app.models.onsite import (  # noqa: F401
+    AccessScan,
+    AttendeePhoto,
+    BadgeTemplate,
+    CheckIn,
+    PrintedBadge,
+)
 from app.models.payments import (  # noqa: F401
     AttendeeCredential,
     ConfirmationTemplateVersion,

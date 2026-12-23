@@ -6,7 +6,7 @@ import io
 import re
 
 import segno
-from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 
 from app.core.exceptions import AppError
 
@@ -94,7 +94,9 @@ def _text(draw, box, text: str, size: int, color: str, align: str = "left") -> i
     return cursor
 
 
-def render_ticket(layout: dict, context: dict[str, str], qr_payload: str) -> Image.Image:
+def render_ticket(
+    layout: dict, context: dict[str, str], qr_payload: str, photo: bytes | None = None
+) -> Image.Image:
     canvas = Image.new("RGB", (layout["width"], layout["height"]), layout.get("background", "#ffffff"))
     draw = ImageDraw.Draw(canvas)
     for element in layout.get("elements", []):
@@ -115,6 +117,9 @@ def render_ticket(layout: dict, context: dict[str, str], qr_payload: str) -> Ima
         elif kind == "qr":
             code = qr_image(qr_payload, min(w, h))
             canvas.paste(code, (x, y), code)
+        elif kind == "photo" and photo:
+            face = ImageOps.fit(Image.open(io.BytesIO(photo)).convert("RGB"), (w, h))
+            canvas.paste(face, (x, y))
         elif kind == "image" and element.get("src"):
             picture = decode_image(element["src"])
             picture.thumbnail((w, h))

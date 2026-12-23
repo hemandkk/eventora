@@ -12,9 +12,12 @@ from app.models import (
     AttendeeMatchCandidate,
     AttendeeMerge,
     AttendeeNote,
+    AttendeePhoto,
     AttendeeProfile,
+    CheckIn,
     Event,
     FormResponse,
+    PrintedBadge,
     Registration,
     RegistrationParticipant,
     Ticket,
@@ -365,7 +368,15 @@ def merge_attendees(
             participant.attendee_id = target.id
     for registration in db.scalars(select(Registration).where(Registration.primary_attendee_id == source.id)):
         registration.primary_attendee_id = target.id
-    for model in (Ticket, AttendeeCredential):
+    photos = {
+        item.attendee_id: item
+        for item in db.scalars(
+            select(AttendeePhoto).where(AttendeePhoto.attendee_id.in_((source.id, target.id)))
+        )
+    }
+    if source.id in photos and target.id not in photos:
+        photos[source.id].attendee_id = target.id
+    for model in (Ticket, AttendeeCredential, CheckIn, PrintedBadge):
         for item in db.scalars(select(model).where(model.attendee_id == source.id)):
             item.attendee_id = target.id
     for note in db.scalars(select(AttendeeNote).where(AttendeeNote.attendee_id == source.id)):

@@ -1,10 +1,10 @@
 # Eventora Database Design
 
-Status: Phase 4 schema implemented  
-Version: 1.4  
+Status: Phase 5 schema implemented  
+Version: 1.5  
 Date: 2026-12-23
 
-PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Phase 3 attendee, registration, form, package, and import tables are created by migration `d4b9e2f13c58_phase3_registration`. Phase 4 payment, ticket, credential, confirmation, and delivery tables are created by migration `1375c7c2ae5e_phase4_payments_tickets`; all carry `organization_id` and `event_id` with forced row-level security. Raw QR tokens are not stored. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
+PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Phase 3 attendee, registration, form, package, and import tables are created by migration `d4b9e2f13c58_phase3_registration`. Phase 4 payment, ticket, credential, confirmation, and delivery tables are created by migration `1375c7c2ae5e_phase4_payments_tickets`; all carry `organization_id` and `event_id` with forced row-level security. Raw QR tokens are not stored. Phase 5 check-in, badge, and photo tables are created by migration `333dec39bb45_phase5_onsite`, with the same tenant columns and forced row-level security. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
 
 ## 1. Design principles
 
@@ -166,6 +166,7 @@ Planner tenants.
 - `action`, `resource_type`, `resource_id`
 - `ip_address`, `user_agent`, `metadata` JSONB, `created_at`
 - Append-only
+- Phase 5 creates this table with `station`, `method`, and `staff_user_id`; access point, counter, and device columns arrive with Phase 6
 
 ## 5. SaaS billing
 
@@ -427,7 +428,17 @@ Booking transaction, not a person.
 
 ### badge_templates, printed_badges
 
-- Badge design and print history
+- `badge_templates`: one row per saved layout version
+- `printed_badges`: ticket, attendee, template, staff member, time
+
+### attendee_photos
+
+- One re-encoded JPEG per attendee, stored in PostgreSQL until object storage is available
+
+### check_ins
+
+- `participant_id`, `ticket_id`, `attendee_id`, `scan_id`, `checked_in_by`, `undone_at`, `undone_by`, `undo_reason`
+- Unique on `participant_id` while `undone_at` is null
 
 ## 12. Access control and meals
 

@@ -1,10 +1,10 @@
 # Eventora API Documentation
 
-Status: Phase 4 endpoints implemented  
-Version: 1.4  
+Status: Phase 5 endpoints implemented  
+Version: 1.5  
 Date: 2026-12-23
 
-This document defines API conventions, the module breakdown, and the Phase 1 through Phase 4 routes that exist today. Later modules are added here as they are implemented.
+This document defines API conventions, the module breakdown, and the Phase 1 through Phase 5 routes that exist today. Later modules are added here as they are implemented.
 
 ## Conventions
 
@@ -116,6 +116,26 @@ Under `/api/v1/events/{eventId}`:
 - `GET|POST /ticket-templates`, `PUT /ticket-templates/{id}`, `POST /ticket-templates/preview`
 - `GET|PUT /confirmation-template`, `POST /confirmation-template/preview`
 - `GET /notifications`, `POST /notifications/{id}/retry`
+
+### On-site operations
+
+Under `/api/v1/events/{eventId}`:
+
+| Route | Permission |
+| --- | --- |
+| `GET /onsite/options` | `registration.spot` |
+| `GET /onsite/lookup?q=` | `access.scan` |
+| `POST /onsite/registrations` | `registration.spot`, plus `payment.collect` when a payment is included |
+| `POST /onsite/registrations/{id}/payments` | `payment.collect` |
+| `PUT /onsite/attendees/{attendeeId}/photo` | `registration.spot` |
+| `GET /onsite/attendees/{attendeeId}/photo` | `access.scan` |
+| `POST /check-ins/scan` | `access.scan` |
+| `POST /check-ins/{id}/undo` | `access.undo` |
+| `GET /check-ins/dashboard` | `access.report`; collections also need `payment.view` |
+| `GET\|PUT /badge-template`, `POST /badge-template/preview` | `badge.design` |
+| `POST /badges/print` | `badge.print` |
+
+`POST /check-ins/scan` takes `code`, `station`, and `idempotency_key` in the body and answers 200 for denied scans too; read `result`. `POST /onsite/registrations` accepts an `Idempotency-Key` header.
 
 ### Access control
 

@@ -4,9 +4,9 @@ Last updated: 2026-12-23
 
 ## Current status
 
-- Phase: 4 — Payments and tickets implemented
-- Application code: Phases 1 to 4 complete
-- Next action: review Phase 4 and verify Razorpay with test keys, then start Phase 5
+- Phase: 5 — On-site operations implemented
+- Application code: Phases 1 to 5 complete
+- Next action: review Phase 5, try camera scanning and badge printing on venue hardware, then start Phase 6
 
 ## Phase 0 — Architecture and documentation
 
@@ -72,11 +72,13 @@ Last updated: 2026-12-23
 
 ## Phase 5 — On-site operations
 
-- [ ] Spot registration
-- [ ] Walk-in payments
-- [ ] QR check-in
-- [ ] Badge printing
-- [ ] Scanner dashboard
+- [x] Spot registration
+- [x] Walk-in payments
+- [x] QR check-in
+- [x] Badge printing
+- [x] Scanner dashboard
+- [x] Tests: TC-010, TC-011, TC-014, TC-015, concurrent scans, tenant isolation
+- [ ] Camera scanning and badge printing verified on hardware
 
 ## Phase 6 — Access and meals
 

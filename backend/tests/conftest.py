@@ -4,7 +4,8 @@ os.environ["APP_ENV"] = "test"
 os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://eventora:eventora@localhost:5433/eventora_test"
 )
-os.environ["REDIS_URL"] = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+# The suite flushes Redis, so it must not share the database that holds dev sessions.
+os.environ["REDIS_URL"] = os.environ.get("TEST_REDIS_URL", "redis://localhost:6379/15")
 os.environ["SEED_SUPERADMIN_EMAIL"] = "admin@eventora.com"
 os.environ["SEED_SUPERADMIN_PASSWORD"] = "ChangeMeNow!23"
 

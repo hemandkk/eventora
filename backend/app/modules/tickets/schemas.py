@@ -6,7 +6,7 @@ Color = r"^#[0-9a-fA-F]{6}$"
 
 
 class LayoutElement(BaseModel):
-    type: Literal["text", "qr", "image", "shape"]
+    type: Literal["text", "qr", "image", "shape", "photo"]
     x: int = Field(ge=0, le=2000)
     y: int = Field(ge=0, le=2000)
     w: int = Field(ge=1, le=2000)

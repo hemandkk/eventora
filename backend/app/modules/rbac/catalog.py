@@ -28,6 +28,7 @@ PERMISSIONS: list[tuple[str, str, str]] = [
     ("registration.update", "Update registrations", "registration"),
     ("registration.delete", "Delete registrations", "registration"),
     ("registration.export", "Export registrations", "registration"),
+    ("registration.spot", "Register walk-ins at the venue", "registration"),
     ("attendee.view", "View attendees", "attendee"),
     ("attendee.create", "Create attendees", "attendee"),
     ("attendee.update", "Update attendees", "attendee"),
@@ -43,11 +44,15 @@ PERMISSIONS: list[tuple[str, str, str]] = [
     ("payment.verify", "Verify payments", "payment"),
     ("payment.refund", "Refund payments", "payment"),
     ("payment.configure", "Configure payment methods and gateways", "payment"),
+    ("payment.collect", "Collect payments at the counter", "payment"),
     ("ticket.view", "View tickets", "ticket"),
     ("ticket.generate", "Generate tickets", "ticket"),
     ("ticket.reissue", "Reissue tickets", "ticket"),
     ("ticket.design", "Design tickets and confirmations", "ticket"),
     ("access.scan", "Scan access credentials", "access"),
+    ("access.undo", "Undo check-ins", "access"),
+    ("badge.print", "Print attendee badges", "badge"),
+    ("badge.design", "Design attendee badges", "badge"),
     ("access.configure", "Configure access points", "access"),
     ("access.report", "View access reports", "access"),
 ]
@@ -80,6 +85,7 @@ PLATFORM_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
 ORGANIZATION_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
     "planner_owner": "*",
     "planner_admin": [
+        "registration.spot", "access.scan", "badge.print", "badge.design", "access.undo", "access.report",
         "organization.view",
         "organization.update",
         "organization.members.view",
@@ -133,6 +139,7 @@ ORGANIZATION_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
 EVENT_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
     "event_owner": "*",
     "event_admin": [
+        "registration.spot", "access.scan", "badge.print", "badge.design", "access.undo",
         "event.view",
         "event.update",
         "event.publish",
@@ -165,6 +172,7 @@ EVENT_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
         "access.report",
     ],
     "registration_manager": [
+        "registration.spot", "access.scan", "badge.print", "badge.design", "access.report",
         "event.view",
         "registration.view",
         "registration.create",
@@ -182,9 +190,9 @@ EVENT_ROLE_PERMISSIONS: dict[str, list[str] | str] = {
         "import.view",
         "import.manage",
     ],
-    "finance_manager": ["event.view", "payment.view", "payment.verify", "payment.refund", "payment.configure"],
-    "checkin_manager": ["event.view", "access.scan", "access.report", "attendee.view"],
-    "counter_staff": ["event.view", "access.scan"],
+    "finance_manager": ["payment.collect", "event.view", "payment.view", "payment.verify", "payment.refund", "payment.configure"],
+    "checkin_manager": ["registration.spot", "badge.print", "access.undo", "event.view", "access.scan", "access.report", "attendee.view"],
+    "counter_staff": ["registration.spot", "badge.print", "payment.collect", "event.view", "access.scan"],
     "meal_manager": ["event.view", "access.scan", "access.report"],
     "speaker_manager": ["event.view"],
     "sponsor_manager": ["event.view"],
