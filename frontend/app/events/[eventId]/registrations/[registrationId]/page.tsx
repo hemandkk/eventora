@@ -30,6 +30,19 @@ export default function RegistrationDetailPage() {
     onError: (error) => toast.error(error instanceof ApiError ? error.message : "Unable to update registration"),
   });
 
+  const money = useMutation({
+    mutationFn: (payload: Record<string, unknown>) =>
+      api(`/api/v1/events/${params.eventId}/payments`, {
+        method: "POST",
+        body: JSON.stringify({ ...payload, registration_id: params.registrationId }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["registration", params.eventId, params.registrationId] });
+      toast.success("Payment recorded");
+    },
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Unable to record payment"),
+  });
+
   if (registration.isLoading) return <p>Loading registration...</p>;
   if (!registration.data) return <p className="text-destructive">Registration not found.</p>;
 
@@ -44,7 +57,7 @@ export default function RegistrationDetailPage() {
         <Badge>{registration.data.status}</Badge>
       </div>
       <div className="flex flex-wrap gap-2">
-        {registration.data.status !== "confirmed" ? (
+        {registration.data.status !== "confirmed" && registration.data.status !== "pending_payment" ? (
           <Button onClick={() => update.mutate("confirmed")}>Confirm</Button>
         ) : null}
         {registration.data.status !== "cancelled" ? (
@@ -53,6 +66,36 @@ export default function RegistrationDetailPage() {
           </Button>
         ) : null}
       </div>
+      {registration.data.status === "pending_payment" ? (
+        <form
+          className="flex flex-wrap items-end gap-3 rounded-3xl border bg-card p-6 shadow-sm"
+          onSubmit={(formEvent) => {
+            formEvent.preventDefault();
+            const form = new FormData(formEvent.currentTarget);
+            money.mutate({ method: form.get("method"), reference: form.get("reference") || null });
+          }}
+        >
+          <p className="w-full">
+            Payment of {registration.data.currency} {registration.data.total_amount} is due. Record it once received.
+          </p>
+          <label className="text-sm">
+            Method
+            <select name="method" className="mt-1 h-9 w-full rounded-lg border bg-background px-3 text-sm">
+              <option value="cash">Cash</option>
+              <option value="upi">UPI</option>
+              <option value="bank_transfer">Bank transfer</option>
+              <option value="manual">Manual</option>
+            </select>
+          </label>
+          <label className="text-sm">
+            Reference
+            <input name="reference" className="mt-1 h-9 w-full rounded-lg border bg-background px-3 text-sm" />
+          </label>
+          <Button type="submit" disabled={money.isPending}>
+            Record payment
+          </Button>
+        </form>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>Participants</CardTitle>

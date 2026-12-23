@@ -73,3 +73,27 @@ export async function apiText(path: string): Promise<string> {
   }
   return text;
 }
+
+export async function apiBlob(path: string, options: RequestInit = {}): Promise<Blob> {
+  const method = (options.method ?? "GET").toUpperCase();
+  const headers = new Headers(options.headers);
+  if (options.body) headers.set("Content-Type", "application/json");
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+    headers.set("X-CSRF-Token", await ensureCsrf());
+  }
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: "include" });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, data.code ?? "error", data.message ?? "Request failed");
+  }
+  return response.blob();
+}
+
+export function saveBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

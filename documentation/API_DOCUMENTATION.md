@@ -1,10 +1,10 @@
 # Eventora API Documentation
 
-Status: Phase 3 endpoints implemented  
-Version: 1.3  
-Date: 2026-12-21
+Status: Phase 4 endpoints implemented  
+Version: 1.4  
+Date: 2026-12-23
 
-This document defines API conventions, the module breakdown, and the Phase 1 through Phase 3 routes that exist today. Later modules are added here as they are implemented.
+This document defines API conventions, the module breakdown, and the Phase 1 through Phase 4 routes that exist today. Later modules are added here as they are implemented.
 
 ## Conventions
 
@@ -89,15 +89,33 @@ Frontend permission checks never replace these rules.
 
 ### Payments
 
-- `/api/v1/events/{eventId}/payments`
-- `/api/v1/events/{eventId}/payment-settings`
-- `/api/v1/webhooks/payments/{provider}`
+Under `/api/v1/events/{eventId}`:
+
+- `GET|PUT /payment-settings` (`payment.configure`)
+- `GET /payments` with totals and issues (`payment.view`); `POST /payments` records a received payment (`payment.verify`)
+- `POST /payments/{id}/verify|reject|reconcile` (`payment.verify`)
+- `POST /payments/{id}/refunds` (`payment.refund`)
+- `GET /payments/{id}/receipts/{receiptId}` (`payment.view`)
+
+`POST /api/v1/webhooks/payments/razorpay` is signed with the event's webhook secret.
+
+### Public registration page
+
+Under `/api/v1/public/registrations/{registrationId}`, all requiring `X-Registration-Token` (returned by public registration and in the confirmation email):
+
+- `GET /` status, payment options, tickets
+- `POST /payments`, `POST /payments/razorpay/verify`, `POST /payments/{id}/receipt`
+- `GET /tickets/{ticketId}?format=pdf|png`, `GET /confirmation.pdf`
 
 ### Tickets and confirmations
 
-- `/api/v1/events/{eventId}/tickets`
-- `/api/v1/events/{eventId}/ticket-templates`
-- `/api/v1/events/{eventId}/confirmations`
+Under `/api/v1/events/{eventId}`:
+
+- `GET /tickets`, `GET /tickets/{id}/download`, `POST /tickets/generate-missing`
+- `POST /tickets/{id}/reissue|revoke`, `POST /registrations/{id}/tickets`
+- `GET|POST /ticket-templates`, `PUT /ticket-templates/{id}`, `POST /ticket-templates/preview`
+- `GET|PUT /confirmation-template`, `POST /confirmation-template/preview`
+- `GET /notifications`, `POST /notifications/{id}/retry`
 
 ### Access control
 

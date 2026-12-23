@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppError, NotFoundError
-from app.core.security import utcnow
+from app.core.security import derive_token, utcnow
 from app.models import (
     Event,
     FormField,
@@ -17,7 +17,7 @@ from app.models import (
     RegistrationForm,
     RegistrationPackage,
     RegistrationParticipant,
-    RegistrationStatusHistory,
+    TicketTemplate,
     User,
 )
 from app.modules.attendees.identity import next_code
@@ -25,6 +25,7 @@ from app.modules.attendees.schemas import AttendeeCreate
 from app.modules.attendees.service import create_attendee_record, serialize_attendee
 from app.modules.audit.service import write_audit
 from app.modules.microsites.service import ensure_event_foundation, get_settings
+from app.modules.registrations import lifecycle
 from app.modules.registrations.schemas import (
     FormDraftUpdate,
     PackageCreate,
@@ -90,6 +91,7 @@ def serialize_package(db: Session, package: RegistrationPackage) -> dict:
         "max_group_size": package.max_group_size,
         "visibility": package.visibility,
         "status": package.status,
+        "ticket_template_id": package.ticket_template_id,
         "entitlements": entitlements,
     }
 
@@ -308,6 +310,10 @@ def update_package(db: Session, event: Event, package_id: uuid.UUID, payload: Pa
     if package is None or package.event_id != event.id:
         raise NotFoundError("Package not found")
     data = payload.model_dump(exclude_unset=True)
+    if data.get("ticket_template_id"):
+        template = db.get(TicketTemplate, data["ticket_template_id"])
+        if template is None or template.event_id != event.id:
+            raise NotFoundError("Ticket template not found")
     entitlements = data.pop("entitlements", None)
     for key, value in data.items():
         setattr(package, key, value)
@@ -400,20 +406,6 @@ def publish_form(db: Session, event: Event, actor: User) -> dict:
     return serialize_form(db, form, version)
 
 
-def _history(db: Session, event: Event, registration: Registration, to_status: str, actor: User | None) -> None:
-    db.add(
-        RegistrationStatusHistory(
-            organization_id=event.organization_id,
-            event_id=event.id,
-            registration_id=registration.id,
-            from_status=registration.status if registration.status != to_status else None,
-            to_status=to_status,
-            changed_by=actor.id if actor else None,
-            created_at=utcnow(),
-        )
-    )
-
-
 def serialize_registration(db: Session, registration: Registration) -> dict:
     from app.models import Attendee
     from app.models import RegistrationPackage as Package
@@ -491,6 +483,7 @@ def create_registration(
     actor: User | None = None,
     public: bool = False,
     idempotency_key: str | None = None,
+    notify: bool = True,
 ) -> dict:
     ensure_registration_foundation(db, event)
     if idempotency_key:
@@ -528,11 +521,10 @@ def create_registration(
         raise NotFoundError("Package not found")
     if public and package.visibility != "public":
         raise NotFoundError("Package not found")
-    if package.quantity is not None and package.sold_count >= package.quantity:
-        raise AppError("sold_out", "This package is sold out", 409)
-
     companions = payload.companions or []
     party_size = 1 + len(companions)
+    if not lifecycle.has_capacity(package, party_size):
+        raise AppError("sold_out", "This package is sold out", 409)
     if len(companions) > package.companion_limit:
         raise AppError("companion_limit", "Companion limit exceeded", 400)
     if payload.registration_type == "group" and not (package.min_group_size <= party_size <= package.max_group_size):
@@ -593,7 +585,7 @@ def create_registration(
         package_id=package.id,
         primary_attendee_id=primary.id,
         registration_type="complimentary" if complimentary else payload.registration_type,
-        status=status,
+        status="draft",
         payment_status=payment_status,
         form_version_id=version.id if version else None,
         source=payload.source,
@@ -658,8 +650,9 @@ def create_registration(
                 )
             )
     if status == "confirmed":
-        package.sold_count += party_size
-    _history(db, event, registration, status, actor)
+        lifecycle.confirm(db, event, registration, actor, notify=notify)
+    else:
+        lifecycle.set_status(db, event, registration, status, actor)
     write_audit(
         db,
         action="registration.create",
@@ -704,30 +697,18 @@ def update_registration_status(
     previous = registration.status
     if previous == status:
         return serialize_registration(db, registration)
-    package = db.get(RegistrationPackage, registration.package_id)
-    party_size = len(
-        list(db.scalars(select(RegistrationParticipant).where(RegistrationParticipant.registration_id == registration.id)))
-    )
-    if status == "confirmed" and previous != "confirmed" and package:
-        package.sold_count += party_size
-        registration.payment_status = (
-            "not_required" if registration.payment_status == "not_required" else registration.payment_status
-        )
-    if previous == "confirmed" and status == "cancelled" and package and package.sold_count >= party_size:
-        package.sold_count -= party_size
-    registration.status = status
-    db.add(
-        RegistrationStatusHistory(
-            organization_id=event.organization_id,
-            event_id=event.id,
-            registration_id=registration.id,
-            from_status=previous,
-            to_status=status,
-            changed_by=actor.id,
-            note=note,
-            created_at=utcnow(),
-        )
-    )
+    if status == "confirmed":
+        if registration.total_amount > 0 and registration.payment_status != "paid":
+            raise AppError(
+                "payment_required", "Record or verify the payment before confirming", 409
+            )
+        lifecycle.confirm(db, event, registration, actor, note=note)
+    elif status == "cancelled":
+        lifecycle.cancel(db, event, registration, actor, note)
+    else:
+        if previous == "confirmed":
+            raise AppError("invalid_status", "Cancel a confirmed registration instead", 409)
+        lifecycle.set_status(db, event, registration, status, actor, note)
     write_audit(
         db,
         action="registration.status.update",
@@ -775,6 +756,10 @@ def dashboard_counts(db: Session, event_ids: list[uuid.UUID]) -> dict:
         db.scalars(select(Attendee).where(Attendee.event_id.in_(event_ids), Attendee.status == "active"))
     )
     return {"registrations": len(registrations), "attendees": len(attendees)}
+
+
+def registration_token(registration_id: uuid.UUID) -> str:
+    return derive_token("registration", registration_id)
 
 
 def public_event_or_404(db: Session, slug: str) -> Event:

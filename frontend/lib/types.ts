@@ -169,6 +169,7 @@ export type RegistrationPackage = {
   currency: string;
   quantity: number | null;
   sold_count: number;
+  ticket_template_id: string | null;
   companion_limit: number;
   min_group_size: number;
   max_group_size: number;
@@ -223,6 +224,7 @@ export type RegistrationRecord = {
   primary_name: string | null;
   package_name: string | null;
   participants: RegistrationParticipant[];
+  access_token?: string | null;
 };
 
 export type ImportJob = {

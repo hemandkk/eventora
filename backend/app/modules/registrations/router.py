@@ -149,6 +149,28 @@ def public_register(
     event = service.public_event_or_404(db, slug)
     payload.registration_type = payload.registration_type if payload.registration_type in {"online", "group"} else "online"
     payload.complimentary = False
-    return service.create_registration(
+    # Import identifiers are planner-only; they must not let the public look up a registration.
+    payload.external_registration_id = None
+    payload.source = "eventora"
+    payload.primary.external_attendee_id = None
+    for companion in payload.companions:
+        companion.external_attendee_id = None
+    # Public keys live in their own namespace so they cannot replay an admin or import key.
+    if idempotency_key:
+        idempotency_key = f"public:{idempotency_key}"[:120]
+    result = service.create_registration(
         db, event, payload, actor=None, public=True, idempotency_key=idempotency_key
     )
+    # A matched identity may hold details this visitor did not type, so return names and codes only.
+    result["participants"] = [
+        {
+            "id": item["id"],
+            "role": item["role"],
+            "attendee": {
+                key: item["attendee"][key] for key in ("id", "attendee_code", "full_name")
+            },
+        }
+        for item in result["participants"]
+    ]
+    result["access_token"] = service.registration_token(result["id"])
+    return result

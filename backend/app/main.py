@@ -17,8 +17,10 @@ from app.modules.imports.router import router as imports_router
 from app.modules.invitations.router import router as invitations_router
 from app.modules.microsites.router import router as microsites_router
 from app.modules.organizations.router import router as organizations_router
+from app.modules.payments.router import router as payments_router
 from app.modules.platform.router import router as platform_router
 from app.modules.registrations.router import router as registrations_router
+from app.modules.tickets.router import router as tickets_router
 from app.modules.users.router import router as users_router
 from app.modules.workspaces.router import router as workspaces_router
 from app.seed import run_seed
@@ -59,6 +61,8 @@ def create_app() -> FastAPI:
     app.include_router(attendees_router, prefix=prefix)
     app.include_router(registrations_router, prefix=prefix)
     app.include_router(imports_router, prefix=prefix)
+    app.include_router(payments_router, prefix=prefix)
+    app.include_router(tickets_router, prefix=prefix)
     app.include_router(invitations_router, prefix=prefix)
     app.include_router(audit_router, prefix=prefix)
 

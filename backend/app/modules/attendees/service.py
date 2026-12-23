@@ -8,6 +8,7 @@ from app.core.security import utcnow
 from app.models import (
     Attendee,
     AttendeeConsent,
+    AttendeeCredential,
     AttendeeMatchCandidate,
     AttendeeMerge,
     AttendeeNote,
@@ -16,6 +17,7 @@ from app.models import (
     FormResponse,
     Registration,
     RegistrationParticipant,
+    Ticket,
     User,
 )
 from app.modules.attendees.identity import (
@@ -363,6 +365,9 @@ def merge_attendees(
             participant.attendee_id = target.id
     for registration in db.scalars(select(Registration).where(Registration.primary_attendee_id == source.id)):
         registration.primary_attendee_id = target.id
+    for model in (Ticket, AttendeeCredential):
+        for item in db.scalars(select(model).where(model.attendee_id == source.id)):
+            item.attendee_id = target.id
     for note in db.scalars(select(AttendeeNote).where(AttendeeNote.attendee_id == source.id)):
         note.attendee_id = target.id
     for consent in db.scalars(select(AttendeeConsent).where(AttendeeConsent.attendee_id == source.id)):

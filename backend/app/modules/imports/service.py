@@ -266,6 +266,7 @@ def run_import(db: Session, event: Event, job_id: uuid.UUID, actor: User) -> dic
                     actor=actor,
                     public=False,
                     idempotency_key=f"import:{job.id}:{row.row_number}",
+                    notify=False,
                 )
             row.registration_id = result["id"]
             row.attendee_id = result["primary_attendee_id"]

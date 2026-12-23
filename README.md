@@ -4,7 +4,7 @@ Postgres is Compose service eventora-postgres-1 on port 5432, with data in the n
 
 That volume currently holds:
 
-Schema through Phase 3 (d4b9e2f13c58)
+Schema through Phase 4 (1375c7c2ae5e)
 Super Admin admin@eventora.com
 Planner asha@northstar.example.com
 Harbor Leadership Forum and the registrations/attendees from verification
@@ -41,13 +41,13 @@ Phase 1 is implemented: authentication, organizations, RBAC, workspaces, Super A
 
 Phase 2 is implemented: event creation wizard, settings, branding, microsite themes and builder, public event websites, and SEO metadata.
 
-Phase 3 is implemented: attendee identity, packages, form builder, registration, duplicate review, and import.
+Phase 4 is implemented: payments, refunds, QR tickets, ticket and confirmation designers, and email confirmation.
 
 ## Status
 
 - Architecture: approved
-- Current phase: Phase 3 registration and attendees implemented
-- Next: Phase 4 payments and tickets, after Phase 3 review
+- Current phase: Phase 4 payments and tickets implemented
+- Next: Phase 5 on-site registration, after Phase 4 review
 
 ## Local development
 
@@ -87,6 +87,7 @@ The test database must exist. `docker-compose.yml` starts the application stack.
 | [documentation/PHASE_1.md](documentation/PHASE_1.md)                         | Phase 1 task breakdown                           |
 | [documentation/PHASE_2.md](documentation/PHASE_2.md)                         | Phase 2 implementation notes                     |
 | [documentation/PHASE_3.md](documentation/PHASE_3.md)                         | Phase 3 implementation notes                     |
+| [documentation/PHASE_4.md](documentation/PHASE_4.md)                         | Phase 4 implementation notes                     |
 | [documentation/CODING_STANDARDS.md](documentation/CODING_STANDARDS.md)       | Engineering standards                            |
 | [documentation/PROGRESS.md](documentation/PROGRESS.md)                       | Development progress checklist                   |
 | [CHANGELOG.md](CHANGELOG.md)                                                 | Change history                                   |

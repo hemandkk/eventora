@@ -1,12 +1,12 @@
 # Eventora Development Progress
 
-Last updated: 2026-12-21
+Last updated: 2026-12-23
 
 ## Current status
 
-- Phase: 3 — Registration and attendees implemented
-- Application code: Phases 1, 2, and 3 complete
-- Next action: review Phase 3, then start Phase 4
+- Phase: 4 — Payments and tickets implemented
+- Application code: Phases 1 to 4 complete
+- Next action: review Phase 4 and verify Razorpay with test keys, then start Phase 5
 
 ## Phase 0 — Architecture and documentation
 
@@ -60,12 +60,15 @@ Last updated: 2026-12-21
 
 ## Phase 4 — Payments and tickets
 
-- [ ] Event payment settings
-- [ ] Razorpay plus manual, cash, UPI, and bank transfer
-- [ ] Webhooks, verification, refunds
-- [ ] QR tickets
-- [ ] Ticket and confirmation designers
-- [ ] Email confirmation
+- [x] Event payment settings
+- [x] Razorpay plus manual, cash, UPI, and bank transfer
+- [x] Webhooks, verification, refunds, reconciliation
+- [x] QR tickets
+- [x] Ticket and confirmation designers
+- [x] Email confirmation
+- [x] Tests: TC-007, TC-009, TC-016, TC-017, tenant isolation
+- [ ] Razorpay verified against real test keys
+- [ ] SMTP delivery verified
 
 ## Phase 5 — On-site operations
 

@@ -33,6 +33,13 @@ def hash_token(token: str) -> str:
     return hmac.new(secret, token.encode(), hashlib.sha256).hexdigest()
 
 
+def derive_token(purpose: str, identifier: object) -> str:
+    """Opaque token recomputable from a record ID, so the raw value is never stored."""
+    secret = get_settings().app_secret_key.encode()
+    digest = hmac.new(secret, f"{purpose}:{identifier}".encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(digest).decode().rstrip("=")
+
+
 def utcnow() -> datetime:
     return datetime.now(UTC)
 

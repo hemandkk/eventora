@@ -31,6 +31,7 @@ class PackageUpdate(BaseModel):
     visibility: str | None = None
     status: str | None = None
     entitlements: list[str] | None = None
+    ticket_template_id: UUID | None = None
 
 
 class PackagePublic(BaseModel):
@@ -48,6 +49,7 @@ class PackagePublic(BaseModel):
     visibility: str
     status: str
     entitlements: list[str] = []
+    ticket_template_id: UUID | None = None
 
 
 class FormFieldWrite(BaseModel):
@@ -134,3 +136,4 @@ class RegistrationPublic(BaseModel):
     primary_name: str | None = None
     package_name: str | None = None
     participants: list[dict] = []
+    access_token: str | None = None

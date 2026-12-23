@@ -20,6 +20,20 @@ from app.models.entities import (  # noqa: F401
     UserRoleAssignment,
     UserSession,
 )
+from app.models.payments import (  # noqa: F401
+    AttendeeCredential,
+    ConfirmationTemplateVersion,
+    EventPaymentSettings,
+    NotificationDelivery,
+    Payment,
+    PaymentGatewayConnection,
+    PaymentReceipt,
+    Refund,
+    Ticket,
+    TicketTemplate,
+    TicketTemplateVersion,
+    WebhookEvent,
+)
 from app.models.registration import (  # noqa: F401
     Attendee,
     AttendeeConsent,

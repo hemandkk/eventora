@@ -1,10 +1,10 @@
 # Eventora Database Design
 
-Status: Phase 3 schema implemented  
-Version: 1.3  
-Date: 2026-12-21
+Status: Phase 4 schema implemented  
+Version: 1.4  
+Date: 2026-12-23
 
-PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Phase 3 attendee, registration, form, package, and import tables are created by migration `d4b9e2f13c58_phase3_registration`. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
+PostgreSQL, SQLAlchemy 2.x, Alembic. This is the logical schema. Phase 1 tables are created by migration `992cdcffd41c_phase1_foundation`. Phase 2 tables and `events.published_at` are created by migration `c3a8f1d02b47_phase2_events_microsites`. Phase 3 attendee, registration, form, package, and import tables are created by migration `d4b9e2f13c58_phase3_registration`. Phase 4 payment, ticket, credential, confirmation, and delivery tables are created by migration `1375c7c2ae5e_phase4_payments_tickets`; all carry `organization_id` and `event_id` with forced row-level security. Raw QR tokens are not stored. Later phases may add columns, but they must preserve the relationships and tenant boundaries defined here.
 
 ## 1. Design principles
 
@@ -419,7 +419,11 @@ Booking transaction, not a person.
 
 ### confirmation_templates
 
-- Email and confirmation layouts with versioning
+- Email and confirmation layouts with versioning (one row per version, latest wins)
+
+### notification_deliveries
+
+- `registration_id`, `kind`, `recipient`, `subject`, `body`, `status`, `attempts`, `last_error`, `sent_at`
 
 ### badge_templates, printed_badges
 

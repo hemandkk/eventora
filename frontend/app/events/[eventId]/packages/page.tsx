@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
+import type { TicketTemplate } from "@/lib/payments";
 import type { RegistrationPackage } from "@/lib/types";
 
 export default function PackagesPage() {
@@ -17,6 +18,22 @@ export default function PackagesPage() {
   const packages = useQuery({
     queryKey: ["packages", params.eventId],
     queryFn: () => api<RegistrationPackage[]>(`/api/v1/events/${params.eventId}/packages`),
+  });
+  const templates = useQuery({
+    queryKey: ["ticket-templates", params.eventId],
+    queryFn: () => api<TicketTemplate[]>(`/api/v1/events/${params.eventId}/ticket-templates`),
+  });
+  const setTemplate = useMutation({
+    mutationFn: ({ packageId, templateId }: { packageId: string; templateId: string | null }) =>
+      api(`/api/v1/events/${params.eventId}/packages/${packageId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ ticket_template_id: templateId }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["packages", params.eventId] });
+      toast.success("Ticket design updated");
+    },
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Unable to update package"),
   });
   const create = useMutation({
     mutationFn: (payload: Record<string, unknown>) =>
@@ -98,6 +115,25 @@ export default function PackagesPage() {
               </p>
               <p>Companions up to {item.companion_limit}</p>
               <p>Entitlements: {item.entitlements.join(", ") || "none"}</p>
+              {templates.data ? (
+                <label className="block pt-2">
+                  <span className="text-muted-foreground">Ticket design</span>
+                  <select
+                    className="mt-1 h-9 w-full rounded-lg border bg-background px-3 text-sm"
+                    value={item.ticket_template_id ?? ""}
+                    onChange={(event) =>
+                      setTemplate.mutate({ packageId: item.id, templateId: event.target.value || null })
+                    }
+                  >
+                    <option value="">Event default</option>
+                    {templates.data.map((template) => (
+                      <option key={template.id} value={template.id}>
+                        {template.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
             </CardContent>
           </Card>
         ))}

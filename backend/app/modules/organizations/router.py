@@ -20,7 +20,8 @@ from app.modules.organizations.schemas import (
     RoleCreate,
     RolePublic,
 )
-from app.modules.rbac.service import require_organization_permission
+from app.modules.payments.service import revenue_totals
+from app.modules.rbac.service import require_organization_permission, user_event_permissions
 from app.modules.registrations.service import dashboard_counts
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
@@ -130,8 +131,13 @@ def dashboard(org_id: UUID, auth: AuthContext = Depends(get_current_auth)) -> di
         "members": len(members),
         "registrations": counts["registrations"],
         "attendees": counts["attendees"],
-        "revenue": None,
-        "notes": {
-            "revenue": "Available after Phase 4",
-        },
+        "revenue": revenue_totals(
+            auth.db,
+            [
+                event.id
+                for event in events
+                if "payment.view"
+                in user_event_permissions(auth.db, auth.user_id, org_id, event.id)
+            ],
+        ),
     }

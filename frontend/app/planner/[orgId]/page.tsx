@@ -18,6 +18,7 @@ export default function PlannerDashboardPage() {
         members: number;
         registrations: number;
         attendees: number;
+        revenue: { currency: string; amount: string }[];
       }>(`/api/v1/organizations/${params.orgId}/dashboard`),
   });
 
@@ -59,6 +60,16 @@ export default function PlannerDashboardPage() {
             <CardTitle>Attendees</CardTitle>
           </CardHeader>
           <CardContent className="font-heading text-4xl">{query.data.attendees}</CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Net revenue</CardTitle>
+          </CardHeader>
+          <CardContent className="font-heading text-4xl">
+            {query.data.revenue.length
+              ? query.data.revenue.map((item) => <p key={item.currency}>{item.currency} {item.amount}</p>)
+              : "0"}
+          </CardContent>
         </Card>
       </div>
     </div>

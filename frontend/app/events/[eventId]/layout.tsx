@@ -21,6 +21,11 @@ function EventShell({ children }: { children: React.ReactNode }) {
         { href: `${base}/packages`, label: "Packages" },
         { href: `${base}/forms`, label: "Forms" },
         { href: `${base}/imports`, label: "Imports" },
+        { href: `${base}/payments`, label: "Payments" },
+        { href: `${base}/payment-settings`, label: "Payment setup" },
+        { href: `${base}/tickets`, label: "Tickets" },
+        { href: `${base}/ticket-designer`, label: "Ticket designer" },
+        { href: `${base}/confirmation`, label: "Confirmation" },
         { href: `${base}/team`, label: "Team" },
       ]}
     >

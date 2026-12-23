@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     seed_superadmin_password: str = "ChangeMeNow!23"
     seed_superadmin_name: str = "Eventora Super Admin"
     frontend_url: str = "http://localhost:3000"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = "no-reply@eventora.local"
+    smtp_starttls: bool = True
     login_max_attempts: int = 5
     login_lockout_seconds: int = 900
     api_v1_prefix: str = "/api/v1"

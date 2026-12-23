@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { emptyPerson, personPayload, RegistrationFields, type PersonDraft } from "@/components/registration-fields";
 import { Button } from "@/components/ui/button";
@@ -10,13 +10,13 @@ import type { PublicMicrosite, PublicRegistrationOptions, RegistrationRecord } f
 
 export default function PublicRegisterPage() {
   const params = useParams<{ slug: string }>();
+  const router = useRouter();
   const [site, setSite] = useState<PublicMicrosite | null>(null);
   const [options, setOptions] = useState<PublicRegistrationOptions | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [packageId, setPackageId] = useState("");
   const [primary, setPrimary] = useState<PersonDraft>(emptyPerson());
   const [companions, setCompanions] = useState<PersonDraft[]>([]);
-  const [result, setResult] = useState<RegistrationRecord | null>(null);
   const [pending, setPending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -61,19 +61,6 @@ export default function PublicRegisterPage() {
       </h1>
       {!options.registration_open ? (
         <p className="mt-6 max-w-xl">Registration is currently closed for this event.</p>
-      ) : result ? (
-        <section className="mt-8 max-w-xl space-y-3 rounded-3xl border bg-white/70 p-6">
-          <h2 className="font-heading text-3xl">You are registered</h2>
-          <p>Registration code {result.registration_code}</p>
-          <p>Status: {result.status.replaceAll("_", " ")}</p>
-          <ul className="space-y-1 text-sm">
-            {result.participants.map((participant) => (
-              <li key={participant.id}>
-                {participant.attendee?.full_name} · {participant.attendee?.attendee_code} · {participant.role}
-              </li>
-            ))}
-          </ul>
-        </section>
       ) : (
         <form
           className="mt-8 max-w-2xl space-y-6 rounded-3xl border bg-white/70 p-6"
@@ -93,7 +80,7 @@ export default function PublicRegisterPage() {
                 },
                 crypto.randomUUID(),
               )) as RegistrationRecord;
-              setResult(created);
+              router.push(`/e/${params.slug}/registration/${created.id}#token=${created.access_token}`);
             } catch (submitError) {
               setSubmitError(submitError instanceof Error ? submitError.message : "Unable to register");
             } finally {
@@ -117,7 +104,7 @@ export default function PublicRegisterPage() {
             </select>
           </div>
           {Number(selected?.price ?? 0) > 0 ? (
-            <p className="text-sm text-muted-foreground">Paid packages stay pending until payment opens in the next phase.</p>
+            <p className="text-sm">You will choose how to pay on the next step.</p>
           ) : null}
           <RegistrationFields
             prefix="primary"
